@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GA Kontainer 3D</title>
+<style>
+:root{
+  color-scheme: light;
+  --gut:16px;
+  --bg:#f5f4ef; --surface:#ffffff; --surface-2:#f3f2ec; --surface-3:#e9e7df;
+  --ink:#1f1f1e; --ink-2:#3d3c38; --muted:#6b6a63; --line:#e1e0d9; --line-strong:#cdcbc2;
+  --accent:#2a78d6; --accent-soft:#e3edfb; --accent-ink:#ffffff; --mean:#e0612a;
+  --good:#1a7f43; --good-soft:#e2f3e8; --bad:#c0392b; --bad-soft:#fbe8e5; --warn:#9a5a06; --warn-soft:#fcf0da;
+  --shadow:0 1px 2px rgba(20,20,18,.05),0 6px 20px rgba(20,20,18,.04);
+  --radius:14px;
+  --mono:ui-monospace,"Cascadia Mono","Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121211; --surface:#1b1b19; --surface-2:#23231f; --surface-3:#2e2d29;
+    --ink:#ecebe5; --ink-2:#cfcdc5; --muted:#9c9a92; --line:#302f2b; --line-strong:#47463f;
+    --accent:#5d9ef0; --accent-soft:#1c2c43; --accent-ink:#0b1420; --mean:#f08a5d;
+    --good:#4cc27d; --good-soft:#16301f; --bad:#ef7366; --bad-soft:#3a1c18; --warn:#e2a64a; --warn-soft:#34270f;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121211; --surface:#1b1b19; --surface-2:#23231f; --surface-3:#2e2d29;
+  --ink:#ecebe5; --ink-2:#cfcdc5; --muted:#9c9a92; --line:#302f2b; --line-strong:#47463f;
+  --accent:#5d9ef0; --accent-soft:#1c2c43; --accent-ink:#0b1420; --mean:#f08a5d;
+  --good:#4cc27d; --good-soft:#16301f; --bad:#ef7366; --bad-soft:#3a1c18; --warn:#e2a64a; --warn-soft:#34270f;
+  --shadow:none;
+}
+@media (min-width:720px){:root{--gut:24px}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);overflow-x:hidden}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--gut) 80px}
+a{color:var(--accent)}
+sub{font-size:.72em}
+h1{font-size:clamp(22px,3.2vw,30px);line-height:1.2;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:18px;line-height:1.3;margin:0;letter-spacing:-.005em}
+h3{font-size:14.5px;margin:20px 0 8px;color:var(--ink)}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.mono{font-family:var(--mono)}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+
+header.top{padding:28px 0 6px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:650}
+.lede{color:var(--ink-2);max-width:82ch;margin:0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12.5px}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.flow b{color:var(--accent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-top:16px;min-width:0}
+@media (min-width:720px){.card{padding:22px}}
+.step-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.step-head p{margin:2px 0 0;color:var(--muted)}
+.step-head .grow{flex:1;min-width:0}
+.badge{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.badge.alt{background:var(--ink);color:var(--bg)}
+
+.btn{appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 12px;font:inherit;font-weight:560;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.icon{padding:0;width:34px;flex:none}
+.btn.sm{min-height:28px;padding:2px 9px;font-size:12.5px}
+.btn.icon.sm{width:28px}
+.btn.lg{min-height:40px;padding:8px 18px;font-size:15px}
+.btn svg{width:14px;height:14px;fill:currentColor}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+input[type=number],input[type=text],select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;min-height:34px;width:100%;min-width:0}
+input.invalid{border-color:var(--bad);background:var(--bad-soft)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+
+/* parameter card */
+.steppers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.stepper{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.st-top{display:flex;align-items:baseline;gap:8px}
+.st-top .sym{font:700 24px/1 Georgia,"Times New Roman",serif;color:var(--accent)}
+.st-top .nm{font-weight:650}
+.st-row{display:flex;gap:6px;margin:10px 0 6px}
+.st-row input{text-align:center;font:650 18px var(--mono);min-height:38px}
+.st-row .btn{width:38px;min-height:38px;font-size:18px;padding:0}
+.st-desc{font-size:12.5px;color:var(--muted);margin:0}
+details.adv{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.adv summary{cursor:pointer;padding:11px 0;font-weight:600;color:var(--ink-2)}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px;padding:2px 0 14px}
+.run-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.progress{flex:1;min-width:120px;max-width:300px;height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .15s}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:8px 0 14px;overflow-x:auto;white-space:nowrap}
+
+/* step 1 */
+.s1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+fieldset.box{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0;min-width:0}
+fieldset.box legend{font-weight:650;font-size:13px;padding:0 6px;color:var(--ink-2)}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.row>label.fld{flex:1;min-width:70px}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:var(--surface-2);border-radius:10px;padding:9px 12px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font:680 19px/1.25 var(--sans);font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.kpi.hero .v{color:var(--accent)}
+
+/* tables */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:440px;background:var(--surface)}
+.tbl-wrap.tall{max-height:560px}
+table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-weight:620;color:var(--ink-2);padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.tbl td{padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.tbl .num{text-align:right}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tfoot td{position:sticky;bottom:0;background:var(--surface-2);font-weight:650;border-top:1px solid var(--line);border-bottom:0}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--surface-2)}
+.tbl tr.sel td{background:var(--accent-soft)}
+.tbl tr.off td{color:var(--muted)}
+.tbl td.strong{font-weight:680}
+
+.chip{display:inline-grid;place-items:center;min-width:22px;height:21px;padding:0 3px;border-radius:5px;background:var(--c);color:#1c1c1a;font:650 11px/1 var(--mono)}
+.chips{display:flex;gap:2px}
+.bits{display:flex;gap:1px;font:650 11px/1 var(--mono)}
+.bits i{font-style:normal;width:12px;height:21px;display:grid;place-items:center;border-radius:3px;color:var(--muted)}
+.bits i.b1{background:var(--accent-soft);color:var(--accent)}
+.tag{display:inline-block;font-size:11px;font-weight:650;line-height:1;padding:3px 6px;border-radius:99px;background:var(--surface-3);color:var(--ink-2);vertical-align:middle}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* gene grid */
+.gg-scroll{overflow-x:auto;padding:4px 2px 8px;margin-bottom:4px}
+.gg{display:grid;grid-template-columns:max-content repeat(var(--n),24px);gap:3px;align-items:center;width:max-content}
+.gg-l{font-size:12px;color:var(--ink-2);padding-right:10px;white-space:nowrap}
+.gg-h{font:500 10px var(--mono);color:var(--muted);text-align:center}
+.gg .g{height:24px;display:grid;place-items:center;border-radius:5px;font:650 11px var(--mono)}
+.gg .g.chip{background:var(--c);color:#1c1c1a;min-width:0;padding:0}
+.gg .g.bit{background:var(--surface-3);color:var(--muted)}
+.gg .g.bit.b1{background:var(--accent-soft);color:var(--accent)}
+.gg .g.seg{box-shadow:0 0 0 2px var(--accent)}
+.gg .g.dim{opacity:.25}
+.gg .g.mut{box-shadow:0 0 0 2px var(--bad)}
+.gg .g.flat{background:transparent;color:var(--muted)}
+
+/* gen nav */
+.gen-nav{position:sticky;top:0;z-index:30;margin:16px calc(-1*var(--gut)) 0;padding:10px var(--gut);background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.gn-row{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.gn-ctrl{display:flex;gap:4px}
+.gn-title{min-width:0}
+.gn-title strong{font-size:17px}
+.gn-range{flex:1;min-width:160px}
+.gn-links{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.gn-links a{flex:none;font-size:12px;text-decoration:none;color:var(--ink-2);padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.gn-links a:hover{border-color:var(--accent);color:var(--accent)}
+
+.note{border-radius:10px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+.note.info{background:var(--accent-soft);color:var(--ink-2)}
+
+/* overview */
+.overview{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1040px){.overview{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.overview>.card{margin-top:16px}
+.vc-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.viewer{position:relative;width:100%;aspect-ratio:16/11;min-height:260px;border-radius:10px;background:var(--surface-2);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.viewer.dragging{cursor:grabbing}
+.viewer canvas{display:block;width:100%;height:100%}
+.viewer .hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);pointer-events:none}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:6px 9px;border-radius:7px;white-space:nowrap;opacity:0;transition:opacity .08s;z-index:5}
+.tip.show{opacity:1}
+.dec-ctrl{display:flex;gap:8px;align-items:center;margin-top:10px}
+.dec-ctrl .lbl{font:600 12px var(--mono);color:var(--ink-2);min-width:62px;text-align:right}
+.dec-cap{margin:8px 0 0;font-size:13px;min-height:2.6em}
+.chart-box{position:relative}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);align-items:center;margin-bottom:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--sans)}
+.chart .ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .ln.best{stroke:var(--accent)}
+.chart .ln.mean{stroke:var(--mean)}
+.chart .cur{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3}
+.chart .dot{stroke:var(--surface);stroke-width:2}
+.chart .dot.best{fill:var(--accent)}
+.chart .dot.mean{fill:var(--mean)}
+.chart .hov{stroke:var(--muted);stroke-width:1}
+.chart .stopmark{fill:var(--ink-2);font-weight:600}
+.chart .bar{fill:var(--line-strong);cursor:pointer}
+.chart .bar.elite{fill:var(--accent)}
+.chart .bar.sel{stroke:var(--mean);stroke-width:2.5}
+.chart .zero{stroke:var(--ink-2);stroke-width:1}
+
+/* detail blocks */
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){.split{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)} .split.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);min-width:0}
+.panel h3:first-child{margin-top:0}
+.calc{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;font-size:13px;align-items:baseline}
+.calc .lbl{color:var(--muted)}
+.calc .f{font-family:var(--mono);font-size:12.3px;overflow-wrap:anywhere}
+.calc .res{font-weight:700;color:var(--ink)}
+.calc .total{border-top:1px solid var(--line);padding-top:8px}
+@media (max-width:560px){.calc{grid-template-columns:minmax(0,1fr)} .calc .lbl{margin-top:6px}}
+.tour{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13px}
+.tour .lbl{min-width:92px;color:var(--muted)}
+.pill{display:inline-flex;gap:5px;align-items:baseline;border:1px solid var(--line-strong);border-radius:99px;padding:2px 9px;font-size:12.5px}
+.pill small{color:var(--muted);font-family:var(--mono)}
+.pill.win{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:650}
+.decision{display:flex;gap:12px;align-items:center;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:14px}
+.decision.cont{background:var(--accent-soft)}
+.decision.stop{background:var(--good-soft)}
+.decision .big{font-size:16px;font-weight:700}
+.meter{height:10px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin:6px 0 2px}
+.meter>div{height:100%;background:var(--warn);border-radius:99px}
+.seg-btns{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden}
+.seg-btns button{appearance:none;border:0;background:var(--surface);color:var(--ink-2);font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer}
+.seg-btns button.on{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(18,18,16,.45)}
+dialog form{padding:20px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 34px)}
+dialog.narrow{width:min(400px,calc(100vw - 24px))}
+dialog h3{margin:0;font-size:17px}
+dialog menu{display:flex;gap:8px;justify-content:flex-end;margin:6px 0 0;padding:0;flex-wrap:wrap}
+dialog menu .spacer{flex:1}
+dialog .tbl-wrap{max-height:52vh}
+dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
+.big-input{font:650 22px var(--mono)!important;text-align:center;min-height:48px!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div style="min-width:0;flex:1">
+    <p class="eyebrow">Algoritma Genetika · 3D Container Loading Problem (voxel grid)</p>
+    <h1>Visualisasi GA Pemuatan Kontainer 3D</h1>
+    <p class="lede">Port langsung dari <span class="mono">clp3d_ga.py</span>: kromosom = <b>order</b> (permutasi urutan muat) + <b>rot</b> (bit rotasi per barang), decoder Bottom-Left-Back, seleksi turnamen, Order Crossover (OX1) + uniform crossover, mutasi swap + bit-flip, dan elitisme. Semua perhitungan berjalan di browser.</p>
+    <div class="flow" aria-label="Alur algoritma">
+      <span><b>1</b> Generate barang</span><span><b>2</b> Kromosom (encode)</span><span><b>3</b> Fitness</span><span><b>4</b> Elitisme</span><span><b>5</b> Evolusi</span><span><b>6</b> Cek konvergensi ↺ 3</span>
+    </div>
+  </div>
+  <button class="btn sm" id="btnTheme" title="Ganti tema">Tema: Otomatis</button>
+</header>
+
+<!-- ===================== PARAMETER ===================== -->
+<section class="card" id="params">
+  <div class="step-head">
+    <span class="badge alt">⚙</span>
+    <div class="grow">
+      <h2>Parameter Fitness &amp; GA</h2>
+      <p>Ubah α, β, ε lalu klik <b>Jalankan GA</b>. Rumus fitness:</p>
+    </div>
+  </div>
+  <div class="formula">F = V − α·max(0, W − W<sub>maks</sub>) − β·(|dx| + |dy|) − ε·Σ max(0, ρ<sub>atas</sub> − ρ<sub>bawah</sub>)</div>
+  <div class="steppers">
+    <div class="stepper" data-k="alpha" data-step="1">
+      <div class="st-top"><span class="sym">α</span><span class="nm">Alpha</span></div>
+      <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi alpha">−</button><input type="number" id="in-alpha" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah alpha">+</button></div>
+      <p class="st-desc">Penalti kelebihan berat: α · max(0, W − W<sub>maks</sub>)</p>
+    </div>
+    <div class="stepper" data-k="beta" data-step="0.5">
+      <div class="st-top"><span class="sym">β</span><span class="nm">Beta</span></div>
+      <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi beta">−</button><input type="number" id="in-beta" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah beta">+</button></div>
+      <p class="st-desc">Penalti keseimbangan pusat massa: β · (|dx| + |dy|)</p>
+    </div>
+    <div class="stepper" data-k="epsilon" data-step="0.5">
+      <div class="st-top"><span class="sym">ε</span><span class="nm">Epsilon</span></div>
+      <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi epsilon">−</button><input type="number" id="in-epsilon" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah epsilon">+</button></div>
+      <p class="st-desc">Penalti tumpukan vertikal: ε · Σ kelebihan massa jenis atas vs bawah</p>
+    </div>
+  </div>
+  <details class="adv">
+    <summary>Parameter GA lanjutan (populasi, crossover, mutasi, kriteria berhenti)</summary>
+    <div class="adv-grid" id="advGrid"></div>
+  </details>
+  <div class="run-row">
+    <button class="btn primary lg" id="btnRun">Jalankan GA</button>
+    <button class="btn" id="btnDefaults">Kembalikan default</button>
+    <div class="progress" id="prog" hidden><div></div></div>
+    <span id="runStatus" class="muted small"></span>
+  </div>
+</section>
+
+<!-- ===================== STEP 1 ===================== -->
+<section class="card" id="step1">
+  <div class="step-head">
+    <span class="badge">1</span>
+    <div class="grow">
+      <h2>Generate Barang</h2>
+      <p>Data kargo dan kontainer. Default = dataset yang sama dengan <span class="mono">generate_dummy_dataset(22, seed=42)</span> di Python.</p>
+    </div>
+  </div>
+  <div class="s1-grid">
+    <fieldset class="box">
+      <legend>Kontainer (satuan grid)</legend>
+      <div class="row">
+        <label class="fld">P (panjang)<input type="number" id="in-P" min="1" max="60" step="1"></label>
+        <label class="fld">L (lebar)<input type="number" id="in-L" min="1" max="60" step="1"></label>
+        <label class="fld">T (tinggi)<input type="number" id="in-T" min="1" max="60" step="1"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="fld"><span>W<sub>maks</sub> (kapasitas berat)</span><input type="number" id="in-wmax" min="0" step="1"></label>
+        <label class="chk" style="padding-bottom:8px"><input type="checkbox" id="in-wauto"> otomatis 60% total berat</label>
+      </div>
+    </fieldset>
+    <fieldset class="box">
+      <legend>Bangkitkan barang acak</legend>
+      <div class="row">
+        <label class="fld">Jumlah barang<input type="number" id="in-gn" min="2" max="80" step="1" value="22"></label>
+        <label class="fld">Seed data<input type="number" id="in-gs" min="0" step="1" value="7"></label>
+        <button class="btn" id="btnGen">Generate</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">p∈[4,14], l∈[4,13], t∈[4,17], w = clip(vol·U(0.02,0.09), 3, 60), v∈[5,60]. <button class="btn sm" id="btnResetItems" style="margin-top:6px">Reset ke dataset default</button></p>
+    </fieldset>
+    <fieldset class="box">
+      <legend>Tambah barang dari web</legend>
+      <p class="small muted">Anda akan ditanya dulu berapa banyak barang yang ingin ditambahkan, lalu mengisi ukuran, berat, dan nilainya.</p>
+      <button class="btn primary" id="btnAdd">+ Tambah barang</button>
+    </fieldset>
+  </div>
+  <div class="kpis" id="itemKpis"></div>
+  <div class="tbl-wrap"><table class="tbl" id="itemTbl"></table></div>
+</section>
+
+<!-- ===================== RESULTS ===================== -->
+<div id="results" hidden>
+  <nav class="gen-nav" aria-label="Navigasi generasi">
+    <div class="gn-row">
+      <div class="gn-ctrl">
+        <button class="btn icon" id="gFirst" title="Generasi pertama"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 3v10L6 8z"/></svg></button>
+        <button class="btn icon" id="gPrev" title="Generasi sebelumnya (←)"><svg viewBox="0 0 16 16"><path d="M11 3v10L4 8z"/></svg></button>
+        <button class="btn" id="gPlay" title="Putar otomatis"><svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg><span>Putar</span></button>
+        <button class="btn icon" id="gNext" title="Generasi berikutnya (→)"><svg viewBox="0 0 16 16"><path d="M5 3v10l7-5z"/></svg></button>
+        <button class="btn icon" id="gLast" title="Generasi akhir"><svg viewBox="0 0 16 16"><path d="M3 3v10l7-5zM11 3h2v10h-2z"/></svg></button>
+      </div>
+      <div class="gn-title"><strong id="gLabel">Generasi 1</strong> <span id="gSub" class="muted small"></span></div>
+      <input class="gn-range" type="range" id="gRange" min="1" max="1" value="1" aria-label="Pilih generasi">
+    </div>
+    <div class="gn-links">
+      <a href="#step1">1 · Barang</a><a href="#ov">Tata letak 3D</a><a href="#step2">2 · Kromosom</a><a href="#step3">3 · Fitness</a><a href="#step4">4 · Elitisme</a><a href="#step5">5 · Evolusi</a><a href="#step6">6 · Konvergensi</a><a href="#final">Hasil akhir</a>
+    </div>
+  </nav>
+
+  <div id="staleNote" class="note warn" hidden>Data barang atau parameter berubah sejak GA terakhir dijalankan — hasil di bawah masih memakai data lama. <button class="btn sm primary" id="btnRerun">Jalankan ulang</button></div>
+
+  <div class="overview" id="ov">
+    <section class="card">
+      <div class="vc-head">
+        <div style="min-width:0"><h2 id="vTitle">Tata letak</h2><p id="vSub" class="muted small" style="margin:2px 0 0"></p></div>
+        <button class="btn sm" id="vReset">Reset sudut</button>
+      </div>
+      <div class="viewer" id="viewer"><canvas aria-label="Visualisasi 3D muatan kontainer"></canvas><div class="tip"></div><div class="hint">Seret untuk memutar · arahkan kursor ke balok untuk detail</div></div>
+      <div class="dec-ctrl">
+        <button class="btn icon" id="dPlay" title="Animasikan proses decode/muat"><svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg></button>
+        <input type="range" id="dRange" min="0" max="1" value="1" aria-label="Langkah decode">
+        <span class="lbl" id="dLabel"></span>
+      </div>
+      <p class="dec-cap" id="dCap"></p>
+    </section>
+    <section class="card">
+      <h2 id="kTitle">Individu terpilih</h2>
+      <p class="muted small" id="kSub" style="margin:2px 0 10px"></p>
+      <div class="kpis" id="selKpis"></div>
+      <div class="toolbar" style="margin:4px 0 2px">
+        <h3 style="margin:0">Kurva konvergensi</h3>
+        <label class="chk"><input type="checkbox" id="showMean" checked> rata-rata populasi</label>
+      </div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Fitness terbaik</span><span id="lgMean"><i style="background:var(--mean)"></i>Rata-rata populasi</span><span class="muted">klik grafik untuk pindah generasi</span></div>
+      <div class="chart-box" id="convBox"><div class="tip"></div></div>
+    </section>
+  </div>
+
+  <section class="card" id="step2">
+    <div class="step-head"><span class="badge">2</span><div class="grow"><h2>Generate Kromosom (Encode)</h2><p id="s2sub"></p></div></div>
+    <div id="s2intro"></div>
+    <div class="tbl-wrap"><table class="tbl" id="popTbl"></table></div>
+  </section>
+
+  <section class="card" id="step3">
+    <div class="step-head"><span class="badge">3</span><div class="grow"><h2>Hitung Fitness Tiap Individu</h2><p id="s3sub"></p></div></div>
+    <div class="toolbar">
+      <span class="small muted">Klik baris untuk melihat proses decode &amp; perhitungan fitness individu tersebut.</span>
+      <div class="seg-btns" id="s3sort"><button data-s="idx" class="on">Urut indeks</button><button data-s="rank">Urut fitness</button></div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl" id="fitTbl"></table></div>
+    <div id="s3detail" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card" id="step4">
+    <div class="step-head"><span class="badge">4</span><div class="grow"><h2>Elitisme</h2><p id="s4sub"></p></div></div>
+    <div class="chart-box" id="barBox"></div>
+    <div id="s4body" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card" id="step5">
+    <div class="step-head"><span class="badge">5</span><div class="grow"><h2>Evolusi: Seleksi → Crossover → Mutasi</h2><p id="s5sub"></p></div></div>
+    <div id="s5body"></div>
+  </section>
+
+  <section class="card" id="step6">
+    <div class="step-head"><span class="badge">6</span><div class="grow"><h2>Cek Konvergensi</h2><p id="s6sub"></p></div></div>
+    <div id="s6body"></div>
+  </section>
+
+  <section class="card" id="final">
+    <div class="step-head"><span class="badge alt">★</span><div class="grow"><h2>Hasil Akhir</h2><p id="fsub"></p></div></div>
+    <div id="fbody"></div>
+  </section>
+</div>
+</div>
+
+<!-- ===================== DIALOGS ===================== -->
+<dialog id="dlgCount" class="narrow">
+  <form method="dialog" id="formCount">
+    <h3>Tambah barang</h3>
+    <p class="muted" style="margin:0">Berapa jumlah barang yang ingin ditambahkan?</p>
+    <input type="number" id="addCount" class="big-input" min="1" max="50" step="1" value="3" required>
+    <p class="small muted" style="margin:0">Maksimal 50 barang sekali tambah.</p>
+    <menu><button type="button" class="btn" data-close>Batal</button><button class="btn primary" value="ok">Lanjut</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlgItems">
+  <form method="dialog" id="formItems">
+    <h3 id="dlgItemsTitle">Data barang baru</h3>
+    <p class="muted small" style="margin:0" id="dlgItemsSub"></p>
+    <div class="tbl-wrap"><table class="tbl" id="newTbl"></table></div>
+    <p class="small warn" id="newWarn" style="margin:0"></p>
+    <menu><button type="button" class="btn" id="btnRandNew">Isi acak</button><span class="spacer"></span><button type="button" class="btn" data-close>Batal</button><button class="btn primary" value="ok">Tambahkan</button></menu>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+// ===CORE-START===
+// Inti GA (tanpa DOM) — padanan JavaScript dari clp3d_ga.py.
+const DEFAULT_ITEMS = [[8,4,9,28,37],[12,13,17,50,7],[4,11,13,46,29],[4,10,6,21,10],[12,11,14,54,49],[13,8,11,60,25],[12,10,9,55,51],[8,6,5,6,36],[13,12,7,60,40],[11,7,4,25,59],[11,11,14,60,15],[9,4,11,27,13],[14,11,9,59,59],[13,7,5,15,31],[9,5,13,21,31],[10,10,17,60,29],[10,11,5,43,22],[8,12,15,58,26],[6,10,12,24,12],[12,4,15,48,49],[9,11,7,36,48],[9,9,4,9,12]];
+const DEFAULT_DIMS = [36, 18, 20];
+
+function makeRng(seed) {                         // mulberry32, deterministik per seed
+  let s = Number(seed) >>> 0;
+  const random = () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const int = (lo, hi) => lo + Math.floor(random() * (hi - lo));   // [lo, hi)
+  return {
+    random, int,
+    uniform: (lo, hi) => lo + random() * (hi - lo),
+    permutation(n) {
+      const a = Array.from({length: n}, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) { const j = int(0, i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    },
+    sample(n, k) {                               // k indeks berbeda dari [0, n)
+      const a = Array.from({length: n}, (_, i) => i);
+      for (let i = 0; i < k; i++) { const j = int(i, n); const t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a.slice(0, k);
+    },
+  };
+}
+
+function generateItems(n, seed) {
+  const rng = makeRng(seed);
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    let p, l, t, w, v;
+    if (i < 2) [p, l, t, w, v] = DEFAULT_ITEMS[i];          // dua barang contoh spesifikasi
+    else {
+      p = rng.int(4, 15); l = rng.int(4, 14); t = rng.int(4, 18);
+      w = Math.min(60, Math.max(3, Math.round(p * l * t * rng.uniform(0.02, 0.09))));
+      v = rng.int(5, 61);
+    }
+    items.push({id: i, p, l, t, w, v});
+  }
+  return items;
+}
+
+function effDims(it, r) { return r ? [it.l, it.p, it.t] : [it.p, it.l, it.t]; }
+
+/* Decoder Bottom-Left-Back: untuk tiap gen order, cari (x,y,z) pertama dalam urutan
+   z -> x -> y yang (1) di dalam kontainer, (2) tidak tumpang tindih, (3) bila z>0
+   luas alas tertopang >= eta*p'*l'. Hasil identik dengan triple-loop referensi;
+   pengecekan memakai prefix-sum 3D. Bila eta>0, z kandidat cukup {0} ∪ {puncak balok}. */
+function decode(order, rot, items, dims, eta) {
+  const [P, L, T] = dims;
+  const SZ = T + 1, SXY = (L + 1) * SZ;
+  const S = new Int32Array((P + 1) * SXY);
+  const owner = new Int16Array(P * L * T).fill(-1);
+  const zc = [0];
+  const placed = [];
+  const box = (x0, y0, z0, x1, y1, z1) => {
+    const a0 = x0 * SXY, a1 = x1 * SXY, b0 = y0 * SZ, b1 = y1 * SZ;
+    return S[a1 + b1 + z1] - S[a0 + b1 + z1] - S[a1 + b0 + z1] - S[a1 + b1 + z0]
+         + S[a0 + b0 + z1] + S[a0 + b1 + z0] + S[a1 + b0 + z0] - S[a0 + b0 + z0];
+  };
+  for (let k = 0; k < order.length; k++) {
+    const id = order[k], it = items[id], r = rot[id] ? 1 : 0;
+    const p = r ? it.l : it.p, l = r ? it.p : it.l, t = it.t;
+    if (p > P || l > L || t > T) continue;
+    const need = eta * p * l;
+    const zs = eta > 0 ? zc : Array.from({length: T - t + 1}, (_, z) => z);
+    let pos = null;
+    search:
+    for (const z of zs) {
+      if (z > T - t) break;
+      for (let x = 0; x + p <= P; x++) {
+        for (let y = 0; y + l <= L; y++) {
+          if (box(x, y, z, x + p, y + l, z + t) !== 0) continue;
+          if (z > 0 && box(x, y, z - 1, x + p, y + l, z) < need) continue;
+          pos = [x, y, z];
+          break search;
+        }
+      }
+    }
+    if (!pos) continue;
+    const [x, y, z] = pos, x1 = x + p, y1 = y + l, z1 = z + t;
+    for (let X = x + 1; X <= P; X++) {                    // update prefix-sum (separable)
+      const fx = Math.min(X, x1) - x;
+      for (let Y = y + 1; Y <= L; Y++) {
+        const fxy = fx * (Math.min(Y, y1) - y), base = X * SXY + Y * SZ;
+        for (let Z = z + 1; Z <= T; Z++) S[base + Z] += fxy * (Math.min(Z, z1) - z);
+      }
+    }
+    const bi = placed.length;
+    for (let X = x; X < x1; X++) for (let Y = y; Y < y1; Y++) {
+      const base = (X * L + Y) * T;
+      for (let Z = z; Z < z1; Z++) owner[base + Z] = bi;
+    }
+    if (z1 < T && !zc.includes(z1)) { zc.push(z1); zc.sort((a, b) => a - b); }
+    placed.push({id, rot: r, x, y, z, p, l, t, k});
+  }
+  return {placed, owner};
+}
+
+/* Fitness = Value - P_weight - P_balance - P_vertical (sama dengan evaluate() Python). */
+function evaluate(placed, owner, items, dims, wmax, alpha, beta, epsilon) {
+  const [P, L, T] = dims;
+  let V = 0, W = 0, mx = 0, my = 0, vol = 0;
+  for (const b of placed) {
+    const it = items[b.id];
+    V += it.v; W += it.w;
+    b.mxi = it.w * ((b.x + b.p / 2) - P / 2);
+    b.myi = it.w * ((b.y + b.l / 2) - L / 2);
+    mx += b.mxi; my += b.myi;
+    vol += b.p * b.l * b.t;
+    b.rho = it.w / (b.p * b.l * b.t);
+  }
+  const over = Math.max(0, W - wmax);
+  const pW = alpha * over;
+  const dx = W > 0 ? mx / W : 0, dy = W > 0 ? my / W : 0;
+  const pB = beta * (Math.abs(dx) + Math.abs(dy));
+  let sumV = 0;
+  for (const b of placed) {
+    b.vsum = 0; b.vcells = 0;
+    if (b.z === 0) continue;
+    for (let X = b.x; X < b.x + b.p; X++) for (let Y = b.y; Y < b.y + b.l; Y++) {
+      const o = owner[(X * L + Y) * T + b.z - 1];
+      const d = b.rho - (o >= 0 ? placed[o].rho : 0);
+      if (d > 0) { b.vsum += d; b.vcells++; }
+    }
+    sumV += b.vsum;
+  }
+  const pV = epsilon * sumV;
+  return {fitness: V - pW - pB - pV, value: V, weight: W, over, pW, pB, pV, mx, my, dx, dy, sumV,
+          util: vol / (P * L * T), vol, nLoaded: placed.length, placed};
+}
+
+function validate(placed, dims, eta) {               // cek ulang hard constraint (independen)
+  const [P, L, T] = dims, errs = [], M = new Int32Array(P * L * T);
+  const at = (x, y, z) => (x * L + y) * T + z;
+  const inb = b => b.x >= 0 && b.y >= 0 && b.z >= 0 && b.x + b.p <= P && b.y + b.l <= L && b.z + b.t <= T;
+  for (const b of placed) {
+    if (!inb(b)) { errs.push(`ID ${b.id} keluar batas kontainer`); continue; }
+    for (let X = b.x; X < b.x + b.p; X++) for (let Y = b.y; Y < b.y + b.l; Y++) for (let Z = b.z; Z < b.z + b.t; Z++) M[at(X, Y, Z)]++;
+  }
+  let dup = 0; for (const v of M) if (v > 1) dup++;
+  if (dup) errs.push(`${dup} voxel ditempati lebih dari satu barang`);
+  for (const b of placed) {
+    if (!inb(b) || b.z === 0) continue;
+    let s = 0;
+    for (let X = b.x; X < b.x + b.p; X++) for (let Y = b.y; Y < b.y + b.l; Y++) if (M[at(X, Y, b.z - 1)] > 0) s++;
+    if (s < eta * b.p * b.l) errs.push(`ID ${b.id} hanya ditopang ${s}/${b.p * b.l} sel`);
+  }
+  return errs;
+}
+
+function oxWithCuts(p1, p2, a, b) {                  // OX1: salin p1[a:b], isi sisanya dari p2 mulai posisi b
+  const n = p1.length, child = new Array(n).fill(-1), used = new Uint8Array(n);
+  for (let i = a; i < b; i++) { child[i] = p1[i]; used[p1[i]] = 1; }
+  const fill = [], slots = [];
+  for (let k = 0; k < n; k++) { const g = p2[(b + k) % n]; if (!used[g]) fill.push(g); }
+  for (let k = 0; k < n; k++) { const s = (b + k) % n; if (s < a || s >= b) slots.push(s); }
+  for (let i = 0; i < slots.length; i++) child[slots[i]] = fill[i];
+  return {child, fill, slots};
+}
+
+function tournament(fit, k, rng) {
+  const contenders = rng.sample(fit.length, k);
+  let winner = contenders[0];
+  for (const i of contenders) if (fit[i] > fit[winner]) winner = i;
+  return {contenders, winner};
+}
+
+async function runGA(items, dims, wmax, prm, hooks = {}) {
+  const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const t0 = clock();
+  const rng = makeRng(prm.seed);
+  const N = items.length, popSize = prm.pop;
+  const k = Math.max(1, Math.min(prm.tour, popSize));
+  const nElite = Math.max(0, Math.min(prm.elit, popSize));
+  const cache = new Map();
+  let nEval = 0;
+  const evalInd = ind => {
+    const key = ind.order.join(',') + '|' + ind.rot.join('');
+    let ev = cache.get(key);
+    if (!ev) {
+      const d = decode(ind.order, ind.rot, items, dims, prm.eta);
+      ev = evaluate(d.placed, d.owner, items, dims, wmax, prm.alpha, prm.beta, prm.epsilon);
+      cache.set(key, ev); nEval++;
+    }
+    return ev;
+  };
+
+  // Langkah 2: populasi awal (encode acak)
+  let pop = [];
+  for (let i = 0; i < popSize; i++) {
+    pop.push({order: rng.permutation(N), rot: Array.from({length: N}, () => rng.int(0, 2)), origin: {type: 'init'}});
+  }
+  const gens = [];
+  let stagnant = 0, best = null, lastYield = clock();
+
+  for (let g = 1; ; g++) {
+    // Langkah 3: fitness
+    const evals = pop.map(evalInd);
+    const fit = evals.map(e => e.fitness);
+    const ranking = fit.map((_, i) => i).sort((a, b) => fit[b] - fit[a] || a - b);
+    const rankOf = new Array(popSize);
+    ranking.forEach((i, r) => { rankOf[i] = r; });
+    const bestF = fit[ranking[0]];
+    const mean = fit.reduce((s, f) => s + f, 0) / popSize;
+    const prev = gens.length ? gens[gens.length - 1].best : null;
+    const delta = prev === null ? null : bestF - prev;
+    const small = delta !== null && Math.abs(delta) < prm.tol;
+    const stagnantBefore = stagnant;
+    stagnant = delta === null ? 0 : (small ? stagnant + 1 : 0);
+    const G = {g, pop, evals, fit, ranking, rankOf, best: bestF, mean, worst: fit[ranking[popSize - 1]],
+               delta, small, stagnantBefore, stagnant, stop: null, elites: [], offspring: []};
+    gens.push(G);
+    if (!best || bestF > best.fitness) best = {gi: gens.length - 1, idx: ranking[0], fitness: bestF};
+
+    // Langkah 6: kriteria berhenti
+    if (stagnant >= prm.patience) G.stop = 'converged';
+    else if (g >= prm.maxGen) G.stop = 'maxgen';
+    if (hooks.progress) hooks.progress(g);
+    if (G.stop) break;
+
+    // Langkah 4: elitisme
+    const next = [];
+    for (let r = 0; r < nElite; r++) {
+      const i = ranking[r];
+      G.elites.push(i);
+      next.push({order: pop[i].order.slice(), rot: pop[i].rot.slice(), origin: {type: 'elite', from: i, rank: r}});
+    }
+    // Langkah 5: evolusi
+    let pair = 0;
+    while (next.length < popSize) {
+      const tA = tournament(fit, k, rng), tB = tournament(fit, k, rng);
+      const rc = rng.random(), crossed = rc < prm.pc;
+      const kids = [];
+      for (const [i1, i2] of [[tA.winner, tB.winner], [tB.winner, tA.winner]]) {
+        const X = pop[i1], Y = pop[i2];
+        if (!crossed) { kids.push({p1: i1, p2: i2, order: X.order.slice(), rot: X.rot.slice(), cut: null, mask: null}); continue; }
+        const [c1, c2] = rng.sample(N + 1, 2);
+        const a = Math.min(c1, c2), b = Math.max(c1, c2);
+        const order = oxWithCuts(X.order, Y.order, a, b).child;
+        const mask = Array.from({length: N}, () => (rng.random() < 0.5 ? 1 : 0));
+        const rot = mask.map((m, j) => (m ? X.rot[j] : Y.rot[j]));
+        kids.push({p1: i1, p2: i2, order, rot, cut: [a, b], mask});
+      }
+      kids.forEach((kid, which) => {
+        if (next.length >= popSize) return;
+        const pre = {order: kid.order.slice(), rot: kid.rot.slice()};
+        const rs = rng.random();
+        let swap = null;
+        if (rs < prm.pswap && N >= 2) {
+          const [i, j] = rng.sample(N, 2);
+          swap = [i, j];
+          const t = kid.order[i]; kid.order[i] = kid.order[j]; kid.order[j] = t;
+        }
+        const flips = [];
+        for (let j = 0; j < N; j++) if (rng.random() < prm.pflip) { flips.push(j); kid.rot[j] = 1 - kid.rot[j]; }
+        const log = {pair, which, tA, tB, rc, crossed, p1: kid.p1, p2: kid.p2, cut: kid.cut, mask: kid.mask,
+                     pre, rs, swap, flips, target: next.length};
+        G.offspring.push(log);
+        next.push({order: kid.order, rot: kid.rot, origin: {type: 'child', log}});
+      });
+      pair++;
+    }
+    pop = next;
+    if (hooks.yield && clock() - lastYield > 30) { await hooks.yield(g); lastYield = clock(); }
+  }
+  return {gens, best, nEval, ms: clock() - t0, stopReason: gens[gens.length - 1].stop};
+}
+// ===CORE-END===
+</script>
+
+<script>
+'use strict';
+(() => {
+const STORE = 'clp3d-ga-visual-v1';
+const THEME_KEY = 'clp3d-ga-theme';
+const PRM_DEF = {alpha: 10, beta: 5, epsilon: 2, eta: 0.75, pop: 60, maxGen: 150, tour: 3, pc: 0.9, pswap: 0.3, pflip: 0.05, elit: 2, tol: 0.01, patience: 15, seed: 42};
+const MAIN = [{k: 'alpha', min: 0, step: 1}, {k: 'beta', min: 0, step: 0.5}, {k: 'epsilon', min: 0, step: 0.5}];
+const ADV = [
+  {k: 'pop', label: 'Ukuran populasi', min: 4, max: 400, step: 1, int: true},
+  {k: 'maxGen', label: 'Generasi maksimum', min: 1, max: 2000, step: 1, int: true},
+  {k: 'tour', label: 'Ukuran turnamen k', min: 1, max: 30, step: 1, int: true},
+  {k: 'pc', label: 'Peluang crossover p_c', min: 0, max: 1, step: 0.05},
+  {k: 'pswap', label: 'Peluang mutasi swap (per individu)', min: 0, max: 1, step: 0.05},
+  {k: 'pflip', label: 'Peluang bit-flip (per gen rot)', min: 0, max: 1, step: 0.01},
+  {k: 'elit', label: 'Jumlah elit', min: 0, max: 100, step: 1, int: true},
+  {k: 'eta', label: 'Rasio penopang η (support)', min: 0, max: 1, step: 0.05},
+  {k: 'tol', label: 'Toleransi Δ fitness δ', min: 0, max: 100000, step: 0.01},
+  {k: 'patience', label: 'Stagnan berturut-turut K', min: 1, max: 1000, step: 1, int: true},
+  {k: 'seed', label: 'Seed acak GA', min: 0, max: 2147483647, step: 1, int: true},
+];
+
+const S = {
+  items: DEFAULT_ITEMS.map(([p, l, t, w, v], id) => ({id, p, l, t, w, v})),
+  dims: DEFAULT_DIMS.slice(), wmax: 519, wmaxAuto: true,
+  prm: {...PRM_DEF},
+  run: null, stale: false, running: false,
+  v: {gi: 0, sel: 0, child: 0, step: null, sort: 'idx'},
+};
+
+// ---------------- util ----------------
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+function fmt(x, d = 2) {
+  if (x === null || x === undefined || !isFinite(x)) return '–';
+  let s = Number(x).toFixed(d);
+  if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+  return s.replace('-', '−');
+}
+const sfmt = (x, d = 2) => (x === null || x === undefined ? '–' : (x > 0 ? '+' : '') + fmt(x, d));
+const range = n => Array.from({length: n}, (_, i) => i);
+const hue = id => (210 + id * 137.508) % 360;
+const col = (id, l = 70, s = 62) => `hsl(${hue(id).toFixed(1)} ${s}% ${l}%)`;
+const chip = (id, cls = '') => `<span class="chip ${cls}" style="--c:${col(id)}">${id}</span>`;
+const chipsHTML = order => `<span class="chips">${order.map(id => chip(id)).join('')}</span>`;
+const bitsHTML = rot => `<span class="bits">${rot.map(b => `<i class="${b ? 'b1' : ''}">${b}</i>`).join('')}</span>`;
+const sum = a => a.reduce((s, x) => s + x, 0);
+const cssv = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function geneGrid(head, rows) {
+  const n = head.cells.length;
+  let h = `<div class="gg-scroll"><div class="gg" style="--n:${n}"><div class="gg-l gg-h" style="text-align:left">${head.label}</div>`;
+  h += head.cells.map(t => `<div class="gg-h">${t}</div>`).join('');
+  for (const r of rows) {
+    h += `<div class="gg-l">${r.label}</div>`;
+    h += r.cells.map(c => `<div class="g ${c.cls || ''}"${c.style ? ` style="${c.style}"` : ''}${c.title ? ` title="${c.title}"` : ''}>${c.text}</div>`).join('');
+  }
+  return h + '</div></div>';
+}
+const gChip = (id, cls = '') => ({text: id, cls: 'chip ' + cls, style: `--c:${col(id)}`});
+const gBit = (b, cls = '') => ({text: b, cls: 'bit ' + (b ? 'b1 ' : '') + cls});
+function niceTicks(lo, hi, count) {
+  if (!(hi > lo)) { hi = lo + 1; }
+  const raw = (hi - lo) / Math.max(1, count);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const r = raw / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = [];
+  for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+  return {ticks: out, step};
+}
+const tickFmt = (v, step) => fmt(v, step >= 1 ? 0 : step >= 0.1 ? 1 : 2);
+
+// ---------------- persistence ----------------
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({items: S.items, dims: S.dims, wmax: S.wmax, wmaxAuto: S.wmaxAuto, prm: S.prm})); } catch (e) { /* abaikan */ }
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!d) return;
+    const okInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+    if (Array.isArray(d.items) && d.items.length >= 2 && d.items.every(it => ['p', 'l', 't', 'w', 'v'].every(k => okInt(it[k], 1, 100000)))) {
+      S.items = d.items.map((it, id) => ({id, p: it.p, l: it.l, t: it.t, w: it.w, v: it.v, custom: !!it.custom}));
+    }
+    if (Array.isArray(d.dims) && d.dims.length === 3 && d.dims.every(x => okInt(x, 1, 60))) S.dims = d.dims.slice();
+    if (typeof d.wmaxAuto === 'boolean') S.wmaxAuto = d.wmaxAuto;
+    if (isFinite(d.wmax) && d.wmax >= 0) S.wmax = d.wmax;
+    if (d.prm) for (const k of Object.keys(PRM_DEF)) if (isFinite(d.prm[k])) S.prm[k] = d.prm[k];
+  } catch (e) { /* abaikan */ }
+}
+
+// ---------------- theme ----------------
+function applyTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.dataset.theme = t; else delete root.dataset.theme;
+  $('#btnTheme').textContent = 'Tema: ' + (t === 'light' ? 'Terang' : t === 'dark' ? 'Gelap' : 'Otomatis');
+  viewer.request();
+}
+let theme = 'auto';
+try { theme = localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { /* abaikan */ }
+
+// ======================================================================
+// 3D VIEWER (canvas, proyeksi ortografis + painter's algorithm)
+// ======================================================================
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function painterOrder(boxes, cam) {
+  const lo = boxes.map(b => [b.x, b.y, b.z]);
+  const hi = boxes.map(b => [b.x + b.p, b.y + b.l, b.z + b.t]);
+  const depth = boxes.map((b, i) => dot(cam, [(lo[i][0] + hi[i][0]) / 2, (lo[i][1] + hi[i][1]) / 2, (lo[i][2] + hi[i][2]) / 2]));
+  const behind = (b, a) => {
+    let far = false, near = false;
+    for (let k = 0; k < 3; k++) {
+      if (cam[k] >= 0) { far = far || hi[b][k] <= lo[a][k]; near = near || lo[b][k] >= hi[a][k]; }
+      else { far = far || lo[b][k] >= hi[a][k]; near = near || hi[b][k] <= lo[a][k]; }
+    }
+    return far && !near;
+  };
+  const n = boxes.length;
+  const blockers = range(n).map(a => range(n).filter(b => b !== a && behind(b, a)));
+  const remaining = new Set(range(n)), order = [];
+  while (remaining.size) {
+    let ready = [...remaining].filter(i => !blockers[i].some(b => remaining.has(b)));
+    if (!ready.length) ready = [...remaining];
+    let nxt = ready[0];
+    for (const i of ready) if (depth[i] < depth[nxt]) nxt = i;
+    order.push(nxt); remaining.delete(nxt);
+  }
+  return order;
+}
+function pointInPoly(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+class Viewer {
+  constructor(host) {
+    this.host = host; this.cv = $('canvas', host); this.ctx = this.cv.getContext('2d'); this.tip = $('.tip', host);
+    this.az = -58; this.el = 22; this.dims = [1, 1, 1]; this.boxes = []; this.hl = null; this.hits = []; this.info = null;
+    let drag = null;
+    this.cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY}; this.cv.setPointerCapture(e.pointerId); host.classList.add('dragging'); this.hideTip(); });
+    this.cv.addEventListener('pointermove', e => {
+      if (drag) {
+        this.az -= (e.clientX - drag.x) * 0.45;
+        this.el = Math.max(3, Math.min(88, this.el + (e.clientY - drag.y) * 0.35));
+        drag = {x: e.clientX, y: e.clientY};
+        this.request();
+      } else this.hover(e);
+    });
+    const end = () => { drag = null; host.classList.remove('dragging'); };
+    this.cv.addEventListener('pointerup', end);
+    this.cv.addEventListener('pointercancel', end);
+    this.cv.addEventListener('pointerleave', () => this.hideTip());
+    if (window.ResizeObserver) new ResizeObserver(() => this.request()).observe(this.cv);
+  }
+  request() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
+  set(dims, boxes, hl) { this.dims = dims; this.boxes = boxes; this.hl = hl; this.request(); }
+  reset() { this.az = -58; this.el = 22; this.request(); }
+  hideTip() { this.tip.classList.remove('show'); }
+  hover(e) {
+    const r = this.cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    let hit = null;
+    for (let i = this.hits.length - 1; i >= 0 && !hit; i--) if (this.hits[i].polys.some(p => pointInPoly(px, py, p))) hit = this.hits[i];
+    if (!hit || !this.info) { this.hideTip(); return; }
+    this.tip.innerHTML = this.info(hit.box);
+    this.tip.classList.add('show');
+    const tw = this.tip.offsetWidth, th = this.tip.offsetHeight;
+    let x = px + 14, y = py + 14;
+    if (x + tw > r.width - 4) x = px - tw - 10;
+    if (y + th > r.height - 4) y = py - th - 10;
+    this.tip.style.transform = `translate(${Math.max(4, x)}px, ${Math.max(4, y)}px)`;
+  }
+  draw() {
+    const cv = this.cv, ctx = this.ctx, dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const ink = cssv('--ink'), muted = cssv('--muted'), line = cssv('--line-strong'), surf = cssv('--surface');
+    const [P, L, T] = this.dims;
+    const a = this.az * Math.PI / 180, e = this.el * Math.PI / 180;
+    const ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
+    const cam = [ce * ca, ce * sa, se];
+    const rv = [-sa, ca, 0], uv = [-se * ca, -se * sa, ce];
+    const c = [P / 2, L / 2, T / 2];
+    const raw = (X, Y, Z) => { const d = [X - c[0], Y - c[1], Z - c[2]]; return [dot(d, rv), dot(d, uv)]; };
+    let mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity;
+    for (const X of [0, P]) for (const Y of [0, L]) for (const Z of [0, T]) {
+      const [sx, sy] = raw(X, Y, Z); mnx = Math.min(mnx, sx); mxx = Math.max(mxx, sx); mny = Math.min(mny, sy); mxy = Math.max(mxy, sy);
+    }
+    const pad = 38;
+    const sc = Math.min((W - 2 * pad) / (mxx - mnx), (H - 2 * pad) / (mxy - mny));
+    const ox = W / 2 - sc * (mnx + mxx) / 2, oy = H / 2 + sc * (mny + mxy) / 2;
+    const pr = (X, Y, Z) => { const [sx, sy] = raw(X, Y, Z); return [ox + sx * sc, oy - sy * sc]; };
+    const poly = (pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+
+    // lantai + grid voxel
+    poly([pr(0, 0, 0), pr(P, 0, 0), pr(P, L, 0), pr(0, L, 0)]);
+    ctx.fillStyle = surf; ctx.fill();
+    ctx.lineWidth = 0.6; ctx.strokeStyle = line; ctx.globalAlpha = 0.55;
+    const stepG = sc < 7 ? 2 : 1;
+    ctx.beginPath();
+    for (let X = 0; X <= P; X += stepG) { const p0 = pr(X, 0, 0), p1 = pr(X, L, 0); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); }
+    for (let Y = 0; Y <= L; Y += stepG) { const p0 = pr(0, Y, 0), p1 = pr(P, Y, 0); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+
+    // rusuk kontainer: belakang dulu, depan setelah balok
+    const ext = [P, L, T], edges = [];
+    for (let k = 0; k < 3; k++) {
+      const j1 = (k + 1) % 3, j2 = (k + 2) % 3;
+      for (const s1 of [0, 1]) for (const s2 of [0, 1]) {
+        const p0 = [0, 0, 0]; p0[j1] = s1 * ext[j1]; p0[j2] = s2 * ext[j2];
+        const p1 = p0.slice(); p1[k] = ext[k];
+        const vis1 = s1 ? cam[j1] > 0 : cam[j1] < 0, vis2 = s2 ? cam[j2] > 0 : cam[j2] < 0;
+        edges.push({p0, p1, front: vis1 && vis2});
+      }
+    }
+    const drawEdges = (front, alpha) => {
+      ctx.globalAlpha = alpha; ctx.strokeStyle = front ? ink : muted; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (const ed of edges) if (ed.front === front) { const q0 = pr(...ed.p0), q1 = pr(...ed.p1); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    };
+    drawEdges(false, 0.9);
+    // titik asal
+    const o0 = pr(0, 0, 0);
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(o0[0], o0[1], 2.6, 0, Math.PI * 2); ctx.fill();
+
+    // balok
+    this.hits = [];
+    const order = painterOrder(this.boxes, cam);
+    ctx.font = '650 11px ' + cssv('--mono');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const bi of order) {
+      const b = this.boxes[bi];
+      const x0 = b.x, y0 = b.y, z0 = b.z, x1 = b.x + b.p, y1 = b.y + b.l, z1 = b.z + b.t;
+      const faces = [
+        {n: [-1, 0, 0], v: [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], l: 62},
+        {n: [1, 0, 0], v: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], l: 62},
+        {n: [0, -1, 0], v: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], l: 54},
+        {n: [0, 1, 0], v: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], l: 54},
+        {n: [0, 0, -1], v: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], l: 46},
+        {n: [0, 0, 1], v: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], l: 74},
+      ];
+      const isHl = b.id === this.hl;
+      const polys = [];
+      for (const f of faces) {
+        if (dot(f.n, cam) <= 1e-9) continue;
+        const pts = f.v.map(v => pr(...v));
+        polys.push(pts);
+        poly(pts);
+        ctx.fillStyle = col(b.id, f.l, 60); ctx.fill();
+        ctx.strokeStyle = 'rgba(28,28,26,.85)'; ctx.lineWidth = isHl ? 2.6 : 0.9; ctx.stroke();
+      }
+      this.hits.push({box: b, polys});
+      const [lx, ly] = pr(b.x + b.p / 2, b.y + b.l / 2, b.z + b.t);
+      const txt = String(b.id), tw = ctx.measureText(txt).width + 8;
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(lx - tw / 2, ly - 8, tw, 16, 4); else ctx.rect(lx - tw / 2, ly - 8, tw, 16);
+      ctx.fill();
+      ctx.fillStyle = '#1f1f1e';
+      ctx.font = (isHl ? '800' : '650') + ' 11px ' + cssv('--mono');
+      ctx.fillText(txt, lx, ly + 0.5);
+    }
+    drawEdges(true, 0.5);
+
+    // label sumbu
+    const cc = pr(P / 2, L / 2, T / 2);
+    const label = (txt, X, Y, Z) => {
+      const [px, py] = pr(X, Y, Z);
+      let dx = px - cc[0], dy = py - cc[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+      ctx.font = '12px ' + cssv('--sans'); ctx.fillStyle = muted;
+      ctx.fillText(txt, px + dx * 20, py + dy * 16);
+    };
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const yF = cam[1] < 0 ? 0 : L, xF = cam[0] > 0 ? P : 0;
+    label(`x · panjang ${P}`, P / 2, yF, 0);
+    label(`y · lebar ${L}`, xF, L / 2, 0);
+    let best = null;
+    for (const [X, Y] of [[0, 0], [P, 0], [P, L], [0, L]]) { const sx = pr(X, Y, T / 2)[0]; if (!best || sx < best[0]) best = [sx, X, Y]; }
+    const [zx, zy] = pr(best[1], best[2], T / 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = muted; ctx.font = '12px ' + cssv('--sans');
+    const zt = W < 560 ? `z ${T}` : `z · tinggi ${T}`;
+    ctx.fillText(zt, Math.max(zx - 10, ctx.measureText(zt).width + 4), zy);
+    ctx.textAlign = 'center';
+  }
+}
+const viewer = new Viewer($('#viewer'));
+
+// ======================================================================
+// PARAMETER & DATA UI
+// ======================================================================
+function buildAdv() {
+  $('#advGrid').innerHTML = ADV.map(f => `<label class="fld">${f.label}<input type="number" id="in-${f.k}" min="${f.min}" max="${f.max}" step="${f.step}"></label>`).join('');
+}
+function syncInputs() {
+  for (const k of Object.keys(PRM_DEF)) { const el = $('#in-' + k); if (el) { el.value = S.prm[k]; el.classList.remove('invalid'); } }
+  $('#in-P').value = S.dims[0]; $('#in-L').value = S.dims[1]; $('#in-T').value = S.dims[2];
+  $('#in-wmax').value = S.wmax; $('#in-wauto').checked = S.wmaxAuto; $('#in-wmax').disabled = S.wmaxAuto;
+}
+function fieldOk(f, el) {
+  const s = el.value.trim(), v = Number(s);
+  const ok = s !== '' && isFinite(v) && v >= f.min && (f.max === undefined || v <= f.max) && (!f.int || Number.isInteger(v));
+  el.classList.toggle('invalid', !ok);
+  return ok ? v : null;
+}
+function readParams() {
+  const out = {}; let ok = true;
+  for (const f of [...MAIN, ...ADV]) { const v = fieldOk(f, $('#in-' + f.k)); if (v === null) ok = false; else out[f.k] = v; }
+  return ok ? out : null;
+}
+function status(msg, cls = 'muted') { const el = $('#runStatus'); el.className = cls + ' small'; el.innerHTML = msg; }
+function markStale() {
+  save();
+  if (S.run) { S.stale = true; $('#staleNote').hidden = false; }
+  status('Ada perubahan — klik <b>Jalankan GA</b> untuk menghitung ulang.', 'warn');
+}
+function recomputeWmax() { if (S.wmaxAuto) S.wmax = Math.round(0.6 * sum(S.items.map(i => i.w))); $('#in-wmax').value = S.wmax; }
+function setItems(items) { S.items = items.map((it, id) => ({...it, id})); recomputeWmax(); renderItems(); markStale(); }
+
+function renderItems() {
+  const [P, L, T] = S.dims, N = S.items.length;
+  const vols = S.items.map(i => i.p * i.l * i.t), tv = sum(vols), tw = sum(S.items.map(i => i.w)), tval = sum(S.items.map(i => i.v));
+  const cv = P * L * T;
+  $('#itemKpis').innerHTML = [
+    ['Jumlah barang', N, 'ID 0 … ' + (N - 1)],
+    ['Kontainer', `${P}×${L}×${T}`, `${cv.toLocaleString('id-ID')} voxel`],
+    ['Total volume barang', tv.toLocaleString('id-ID'), `${fmt(100 * tv / cv, 1)}% volume kontainer`],
+    ['Total berat', tw, `W<sub>maks</sub> = ${S.wmax} (${fmt(100 * S.wmax / Math.max(1, tw), 0)}%)`],
+    ['Total nilai', tval, 'jika semua termuat'],
+  ].map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  const rows = S.items.map((it, i) => {
+    const vol = vols[i], tooBig = Math.min(it.p, it.l) > Math.min(P, L) || Math.max(it.p, it.l) > Math.max(P, L) || it.t > T;
+    return `<tr><td>${chip(it.id)}${it.custom ? ' <span class="tag acc">manual</span>' : ''}${tooBig ? ' <span class="tag bad" title="Lebih besar dari kontainer">tak muat</span>' : ''}</td>
+      <td class="num">${it.p}</td><td class="num">${it.l}</td><td class="num">${it.t}</td><td class="num">${vol}</td>
+      <td class="num">${it.w}</td><td class="num">${it.v}</td><td class="num">${fmt(it.w / vol, 4)}</td><td class="num">${fmt(it.v / it.w, 2)}</td>
+      <td class="num"><button class="btn icon sm" data-del="${i}" title="Hapus barang ID ${it.id}" aria-label="Hapus barang ID ${it.id}">×</button></td></tr>`;
+  }).join('');
+  $('#itemTbl').innerHTML = `<thead><tr><th>ID</th><th class="num">p</th><th class="num">l</th><th class="num">t</th><th class="num">Volume</th><th class="num">Berat w</th><th class="num">Nilai v</th><th class="num">ρ = w/vol</th><th class="num">v/w</th><th></th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td>Σ (${N})</td><td></td><td></td><td></td><td class="num">${tv}</td><td class="num">${tw}</td><td class="num">${tval}</td><td></td><td></td><td></td></tr></tfoot>`;
+}
+
+// ---------------- add-item dialogs ----------------
+function openItemForm(n) {
+  const [P, L, T] = S.dims, base = S.items.length;
+  $('#dlgItemsTitle').textContent = `Data ${n} barang baru`;
+  $('#dlgItemsSub').innerHTML = `ID baru ${base} … ${base + n - 1}. Satuan grid; kontainer P×L×T = ${P}×${L}×${T}. Semua nilai bilangan bulat ≥ 1.`;
+  const cell = (k, r) => `<td class="num"><input type="number" min="1" step="1" required name="${k}${r}" aria-label="${k} barang ${base + r}"></td>`;
+  $('#newTbl').innerHTML = `<thead><tr><th>ID</th><th class="num">p</th><th class="num">l</th><th class="num">t</th><th class="num">Berat w</th><th class="num">Nilai v</th><th class="num">Volume</th></tr></thead><tbody>` +
+    range(n).map(r => `<tr data-r="${r}"><td>${chip(base + r)}</td>${['p', 'l', 't', 'w', 'v'].map(k => cell(k, r)).join('')}<td class="num vol">–</td></tr>`).join('') + '</tbody>';
+  $('#newWarn').textContent = '';
+  $('#dlgItems').dataset.n = n;
+  $('#dlgItems').showModal();
+  const first = $('#newTbl input'); if (first) first.focus();
+}
+function updateNewRows() {
+  const [P, L, T] = S.dims, warn = [];
+  $$('#newTbl tbody tr').forEach(tr => {
+    const v = k => Number($(`input[name^="${k}"]`, tr).value);
+    const p = v('p'), l = v('l'), t = v('t');
+    $('.vol', tr).textContent = p > 0 && l > 0 && t > 0 ? p * l * t : '–';
+    if (p > 0 && l > 0 && t > 0 && (Math.min(p, l) > Math.min(P, L) || Math.max(p, l) > Math.max(P, L) || t > T)) warn.push(S.items.length + Number(tr.dataset.r));
+  });
+  $('#newWarn').textContent = warn.length ? `Perhatian: barang ID ${warn.join(', ')} lebih besar dari kontainer sehingga tidak akan pernah termuat.` : '';
+}
+function randomFillNew() {
+  const rng = makeRng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  $$('#newTbl tbody tr').forEach(tr => {
+    const p = rng.int(4, 15), l = rng.int(4, 14), t = rng.int(4, 18);
+    const vals = {p, l, t, w: Math.min(60, Math.max(3, Math.round(p * l * t * rng.uniform(0.02, 0.09)))), v: rng.int(5, 61)};
+    for (const k of Object.keys(vals)) $(`input[name^="${k}"]`, tr).value = vals[k];
+  });
+  updateNewRows();
+}
+
+// ======================================================================
+// RUN
+// ======================================================================
+async function runNow() {
+  if (S.running) return;
+  const prm = readParams();
+  if (!prm) { status('Periksa kembali parameter yang ditandai merah.', 'bad'); $('details.adv').open = true; return; }
+  if (S.items.length < 2) { status('Minimal 2 barang.', 'bad'); return; }
+  Object.assign(S.prm, prm); save();
+  stopPlay(); stopDecPlay();
+  S.running = true;
+  $('#btnRun').disabled = true; $('#btnRerun').disabled = true;
+  const bar = $('#prog'); bar.hidden = false; $('div', bar).style.width = '0%';
+  status('Menjalankan GA…');
+  await new Promise(r => setTimeout(r, 20));
+  const items = S.items.map(it => ({id: it.id, p: it.p, l: it.l, t: it.t, w: it.w, v: it.v}));
+  const dims = S.dims.slice(), wmax = S.wmax;
+  try {
+    const res = await runGA(items, dims, wmax, prm, {
+      progress: g => { $('div', bar).style.width = Math.min(100, 100 * g / prm.maxGen) + '%'; },
+      yield: g => { status(`Menjalankan GA… generasi ${g}`); return new Promise(r => setTimeout(r, 0)); },
+    });
+    S.run = {...res, items, dims, wmax, prm: {...prm}};
+    S.stale = false; $('#staleNote').hidden = true;
+    const last = res.gens[res.gens.length - 1];
+    status(`Selesai: <b>${res.gens.length}</b> generasi · ${res.nEval.toLocaleString('id-ID')} evaluasi unik · ${fmt(res.ms / 1000, 2)} s · berhenti karena ${last.stop === 'converged' ? 'konvergen' : 'batas generasi maksimum'}.`, 'good');
+    $('#results').hidden = false;
+    renderFinal();
+    setGen(0);
+  } catch (err) {
+    console.error(err);
+    status('Terjadi kesalahan: ' + err.message, 'bad');
+  } finally {
+    S.running = false; $('#btnRun').disabled = false; $('#btnRerun').disabled = false;
+    setTimeout(() => { bar.hidden = true; }, 400);
+  }
+}
+
+// ======================================================================
+// RENDER PER GENERASI
+// ======================================================================
+const curG = () => S.run.gens[S.v.gi];
+function stepsOf(ind, ev, items) {
+  const byId = new Map(ev.placed.map(b => [b.id, b]));
+  return ind.order.map((id, k) => { const [p, l, t] = effDims(items[id], ind.rot[id]); return {k, id, r: ind.rot[id], p, l, t, b: byId.get(id) || null}; });
+}
+function originHTML(ind, short = false) {
+  const o = ind.origin;
+  if (o.type === 'init') return '<span class="tag">acak</span>';
+  if (o.type === 'elite') return `<span class="tag good">elit</span> ${short ? '' : 'salinan '}#${o.from + 1}`;
+  const c = o.log;
+  return `<span class="tag acc">anak</span> #${c.p1 + 1}×#${c.p2 + 1}` + (c.crossed ? ' <span class="tag">OX</span>' : '') + (c.swap ? ' <span class="tag warn">swap</span>' : '') + (c.flips.length ? ` <span class="tag warn">flip ${c.flips.length}</span>` : '');
+}
+
+function setGen(gi) {
+  if (!S.run) return;
+  gi = Math.max(0, Math.min(S.run.gens.length - 1, gi));
+  S.v.gi = gi;
+  const G = curG();
+  S.v.sel = G.ranking[0]; S.v.child = 0; S.v.step = null;
+  stopDecPlay();
+  renderGen();
+}
+function setSel(i, scrollTo) {
+  S.v.sel = i; S.v.step = null; stopDecPlay();
+  $$('#popTbl tbody tr, #fitTbl tbody tr').forEach(tr => tr.classList.toggle('sel', Number(tr.dataset.i) === i));
+  renderViewer(); renderKpis(); renderStep2Intro(); renderStep3Detail(); renderBars();
+  if (scrollTo) $(scrollTo).scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function renderGen() {
+  const R = S.run, G = curG(), n = R.gens.length;
+  $('#gLabel').textContent = `Generasi ${G.g}`;
+  $('#gSub').innerHTML = `dari ${n} · terbaik <b>${fmt(G.best)}</b> · rata-rata ${fmt(G.mean)}` + (G.stop ? ` · <span class="tag good">${G.stop === 'converged' ? 'konvergen' : 'generasi maks.'}</span>` : '');
+  const rg = $('#gRange'); rg.max = n; rg.value = G.g;
+  $('#gFirst').disabled = $('#gPrev').disabled = S.v.gi === 0;
+  $('#gNext').disabled = $('#gLast').disabled = S.v.gi === n - 1;
+  renderViewer(); renderKpis(); renderChart();
+  renderStep2(); renderStep3(); renderStep4(); renderStep5(); renderStep6();
+  $$('#genTbl tbody tr').forEach(tr => tr.classList.toggle('sel', Number(tr.dataset.g) === S.v.gi));
+}
+
+// ---------------- viewer + KPI ----------------
+function renderViewer() {
+  const R = S.run, G = curG(), i = S.v.sel, ind = G.pop[i], ev = G.evals[i], items = R.items;
+  const steps = stepsOf(ind, ev, items), N = steps.length;
+  const k = S.v.step === null ? N : S.v.step;
+  const shown = ev.placed.filter(b => b.k < k);
+  const cur = k > 0 ? steps[k - 1] : null;
+  const hl = S.v.step !== null && cur && cur.b ? cur.id : null;
+  viewer.info = b => { const it = items[b.id]; return `<b>Barang ID ${b.id}</b>${b.rot ? ' · dirotasi' : ''}<br>ukuran efektif ${b.p}×${b.l}×${b.t} di (x=${b.x}, y=${b.y}, z=${b.z})<br>berat ${it.w} · nilai ${it.v} · ρ ${fmt(b.rho, 4)} · langkah ${b.k + 1}`; };
+  viewer.set(R.dims, shown, hl);
+  const rank = G.rankOf[i];
+  $('#vTitle').textContent = `Generasi ${G.g} · Individu #${i + 1}`;
+  $('#vSub').innerHTML = rank === 0 ? '<span class="tag good">terbaik di generasi ini</span> · klik baris tabel untuk melihat individu lain' : `Peringkat ${rank + 1} dari ${G.pop.length} · <a href="#" id="toBest">kembali ke terbaik</a>`;
+  const tb = $('#toBest'); if (tb) tb.onclick = e => { e.preventDefault(); setSel(G.ranking[0]); };
+  const dr = $('#dRange'); dr.max = N; dr.value = k;
+  $('#dLabel').textContent = `${k}/${N}`;
+  const [P, L, T] = R.dims;
+  const val = sum(shown.map(b => items[b.id].v)), wt = sum(shown.map(b => items[b.id].w)), util = 100 * sum(shown.map(b => b.p * b.l * b.t)) / (P * L * T);
+  let line1;
+  if (k === 0) line1 = `Kontainer kosong ${P}×${L}×${T} — ${N} barang menunggu sesuai urutan gen <i>order</i>.`;
+  else if (S.v.step === null || k === N && !hl) line1 = `Decode selesai: <b>${ev.nLoaded}</b> dari ${N} barang dimuat, ${N - ev.nLoaded} dilewati.`;
+  else if (cur.b) line1 = `Langkah ${k}/${N}: barang ${chip(cur.id)} (${cur.p}×${cur.l}×${cur.t}${cur.r ? ', dirotasi' : ''}) masuk di <b>(${cur.b.x}, ${cur.b.y}, ${cur.b.z})</b>.`;
+  else line1 = `Langkah ${k}/${N}: barang ${chip(cur.id)} (${cur.p}×${cur.l}×${cur.t}${cur.r ? ', dirotasi' : ''}) <span class="bad">tidak muat — dilewati</span>.`;
+  $('#dCap').innerHTML = `${line1}<br><span class="muted small">nilai ${val} · berat ${wt}/${R.wmax} · utilisasi ${fmt(util, 1)}% · dimuat ${shown.length}</span>`;
+}
+function renderKpis() {
+  const R = S.run, G = curG(), i = S.v.sel, e = G.evals[i], N = R.items.length;
+  $('#kTitle').textContent = `Individu #${i + 1} · Generasi ${G.g}`;
+  $('#kSub').textContent = `Peringkat ${G.rankOf[i] + 1} dari ${G.pop.length} individu`;
+  const over = e.weight > R.wmax;
+  $('#selKpis').innerHTML = [
+    ['Fitness F', fmt(e.fitness), `Δ thd. rata-rata ${sfmt(e.fitness - G.mean)}`, 'hero'],
+    ['Nilai V', e.value, `dari ${sum(R.items.map(x => x.v))} tersedia`],
+    ['Berat W', `${e.weight}<span class="muted" style="font-size:13px"> / ${R.wmax}</span>`, over ? `<span class="bad">lebih ${e.weight - R.wmax}</span>` : 'di bawah kapasitas'],
+    ['Utilisasi ruang', fmt(100 * e.util, 1) + '%', `${e.vol} voxel`],
+    ['Barang dimuat', `${e.nLoaded}/${N}`, `${N - e.nLoaded} dilewati`],
+    ['Penalti total', fmt(e.pW + e.pB + e.pV), `berat ${fmt(e.pW, 1)} · seimbang ${fmt(e.pB, 1)} · vertikal ${fmt(e.pV, 1)}`],
+  ].map(([k, v, s, c]) => `<div class="kpi ${c || ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+}
+
+// ---------------- convergence chart ----------------
+function renderChart() {
+  const R = S.run, gens = R.gens, n = gens.length, host = $('#convBox');
+  const showMean = $('#showMean').checked;
+  $('#lgMean').style.opacity = showMean ? 1 : 0.4;
+  const W = Math.max(280, host.clientWidth || 600), H = 250, ml = 54, mr = 14, mt = 12, mb = 32;
+  const best = gens.map(g => g.best), mean = gens.map(g => g.mean);
+  let lo = Math.min(...best, ...(showMean ? mean : [])), hi = Math.max(...best, ...(showMean ? mean : []));
+  if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+  const {ticks, step} = niceTicks(lo, hi, 5);
+  lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const X = g => ml + (n === 1 ? (W - ml - mr) / 2 : (g - 1) / (n - 1) * (W - ml - mr));
+  const Y = v => mt + (hi - v) / (hi - lo) * (H - mt - mb);
+  const xt = niceTicks(1, Math.max(2, n), Math.min(8, Math.max(2, Math.floor(W / 80)))).ticks.filter(v => v >= 1 && v <= n && Number.isInteger(v));
+  if (!xt.includes(1)) xt.unshift(1);
+  const path = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  const g = S.v.gi + 1, G = gens[S.v.gi];
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Kurva fitness terbaik dan rata-rata per generasi">`;
+  svg += `<g class="grid">${ticks.map(v => `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}</g>`;
+  svg += ticks.map(v => `<text x="${ml - 8}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${tickFmt(v, step)}</text>`).join('');
+  svg += xt.map(v => `<text x="${X(v)}" y="${H - mb + 16}" text-anchor="middle">${v}</text>`).join('');
+  svg += `<text x="${(ml + W - mr) / 2}" y="${H - 2}" text-anchor="middle">Generasi</text>`;
+  if (showMean) svg += `<path class="ln mean" d="${path(mean)}"/>`;
+  svg += `<path class="ln best" d="${path(best)}"/>`;
+  svg += `<line class="cur" x1="${X(g)}" x2="${X(g)}" y1="${mt}" y2="${H - mb}"/>`;
+  if (showMean) svg += `<circle class="dot mean" cx="${X(g)}" cy="${Y(G.mean)}" r="4.5"/>`;
+  svg += `<circle class="dot best" cx="${X(g)}" cy="${Y(G.best)}" r="5"/>`;
+  const lastStop = gens[n - 1].stop;
+  svg += `<text class="stopmark" x="${X(n)}" y="${Y(best[n - 1]) - 10}" text-anchor="end">${lastStop === 'converged' ? 'konvergen' : 'maks.'} · ${fmt(best[n - 1])}</text>`;
+  svg += `<line class="hov" id="hovLine" x1="0" x2="0" y1="${mt}" y2="${H - mb}" visibility="hidden"/>`;
+  svg += `<rect id="hovRect" x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="transparent" style="cursor:pointer"/></svg>`;
+  host.innerHTML = '<div class="tip"></div>' + svg;
+  const rect = $('#hovRect', host), tip = $('.tip', host), hl = $('#hovLine', host), svgEl = $('svg', host);
+  const pick = e => { const r = svgEl.getBoundingClientRect(); const x = (e.clientX - r.left) * W / r.width; return Math.max(1, Math.min(n, Math.round(1 + (x - ml) / (W - ml - mr) * (n - 1 || 1)))); };
+  rect.addEventListener('pointermove', e => {
+    const gg = pick(e), GG = gens[gg - 1], r = svgEl.getBoundingClientRect();
+    hl.setAttribute('x1', X(gg)); hl.setAttribute('x2', X(gg)); hl.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>Generasi ${gg}</b><br>terbaik ${fmt(GG.best)}<br>rata-rata ${fmt(GG.mean)}<br>Δ ${sfmt(GG.delta)} · stagnan ${GG.stagnant}`;
+    tip.classList.add('show');
+    const px = X(gg) * r.width / W, tw = tip.offsetWidth;
+    tip.style.transform = `translate(${px + tw + 16 > r.width ? px - tw - 10 : px + 10}px, 8px)`;
+  });
+  rect.addEventListener('pointerleave', () => { tip.classList.remove('show'); hl.setAttribute('visibility', 'hidden'); });
+  rect.addEventListener('click', e => setGen(pick(e) - 1));
+}
+
+// ---------------- STEP 2 ----------------
+function renderStep2Intro() {
+  const R = S.run, G = curG(), i = S.v.sel, ind = G.pop[i], N = R.items.length;
+  const intro = S.v.gi === 0
+    ? `<p>Setiap individu dikodekan menjadi kromosom dua bagian. <b>Gen order</b> adalah permutasi ID barang (urutan barang dicoba dimuat oleh decoder). <b>Gen rot</b> adalah bit per barang, diindeks dengan ID barang: <span class="mono">1</span> = barang diputar 90° horizontal (p ↔ l), <span class="mono">0</span> = tidak. Pada Generasi 1 seluruh ${G.pop.length} kromosom dibangkitkan acak (order = permutasi Fisher–Yates, rot ~ Bernoulli(0,5)) dengan seed ${R.prm.seed}.</p>`
+    : `<p>Populasi Generasi ${G.g} terbentuk dari langkah 4–5 pada Generasi ${G.g - 1}: ${G.pop.filter(p => p.origin.type === 'elite').length} individu <span class="tag good">elit</span> disalin utuh, sisanya <span class="tag acc">anak</span> hasil seleksi turnamen, crossover, dan mutasi. Kolom <i>Asal</i> menunjukkan induknya (nomor individu di Generasi ${G.g - 1}).</p>`;
+  $('#s2intro').innerHTML = intro +
+    `<h3>Contoh kromosom: individu #${i + 1} ${originHTML(ind)}</h3>` +
+    geneGrid({label: 'Posisi gen', cells: range(N)}, [{label: 'order (ID barang)', cells: ind.order.map(id => gChip(id))}]) +
+    geneGrid({label: 'ID barang', cells: range(N)}, [{label: 'rot', cells: ind.rot.map(b => gBit(b))}]) +
+    `<p class="small muted">Dibaca: barang ${chip(ind.order[0])} dicoba dimuat pertama${ind.rot[ind.order[0]] ? ' dalam keadaan diputar' : ''}, lalu ${chip(ind.order[1])}, dst. Dimensi efektif = (p, l, t) bila rot = 0, atau (l, p, t) bila rot = 1.</p>`;
+}
+function renderStep2() {
+  const R = S.run, G = curG(), N = R.items.length;
+  $('#s2sub').textContent = `Generasi ${G.g} — ${G.pop.length} individu, panjang kromosom 2 × ${N} gen.`;
+  renderStep2Intro();
+  const rows = G.pop.map((ind, i) => `<tr class="click ${i === S.v.sel ? 'sel' : ''}" data-i="${i}"><td>#${i + 1}</td><td>${originHTML(ind, true)}</td><td>${chipsHTML(ind.order)}</td><td>${bitsHTML(ind.rot)}</td><td class="num strong">${fmt(G.fit[i])}</td><td class="num">${G.rankOf[i] + 1}</td></tr>`).join('');
+  $('#popTbl').innerHTML = `<thead><tr><th>Ind</th><th>Asal</th><th>Gen order (urutan muat: posisi 0 → ${N - 1})</th><th>Gen rot (ID 0 → ${N - 1})</th><th class="num">Fitness</th><th class="num">Rank</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ---------------- STEP 3 ----------------
+function renderStep3() {
+  const R = S.run, G = curG(), N = R.items.length;
+  $('#s3sub').innerHTML = `Generasi ${G.g}: setiap kromosom di-decode (Bottom-Left-Back) lalu dievaluasi. α = ${R.prm.alpha}, β = ${R.prm.beta}, ε = ${R.prm.epsilon}, η = ${R.prm.eta}, W<sub>maks</sub> = ${R.wmax}.`;
+  $$('#s3sort button').forEach(b => b.classList.toggle('on', b.dataset.s === S.v.sort));
+  const idx = S.v.sort === 'rank' ? G.ranking : range(G.pop.length);
+  const rows = idx.map(i => {
+    const e = G.evals[i];
+    return `<tr class="click ${i === S.v.sel ? 'sel' : ''}" data-i="${i}"><td>#${i + 1}</td><td class="num">${e.nLoaded}/${N}</td><td class="num">${e.value}</td><td class="num ${e.weight > R.wmax ? 'bad' : ''}">${e.weight}</td>
+      <td class="num">${fmt(e.pW)}</td><td class="num">${fmt(e.dx, 3)}</td><td class="num">${fmt(e.dy, 3)}</td><td class="num">${fmt(e.pB)}</td><td class="num">${fmt(e.sumV, 4)}</td><td class="num">${fmt(e.pV)}</td>
+      <td class="num strong">${fmt(e.fitness)}</td><td class="num">${G.rankOf[i] + 1}</td></tr>`;
+  }).join('');
+  const f = G.fit;
+  $('#fitTbl').innerHTML = `<thead><tr><th>Ind</th><th class="num">Dimuat</th><th class="num">V</th><th class="num">W</th><th class="num">P<sub>berat</sub></th><th class="num">dx</th><th class="num">dy</th><th class="num">P<sub>seimbang</sub></th><th class="num">Σ⁺Δρ</th><th class="num">P<sub>vertikal</sub></th><th class="num">Fitness F</th><th class="num">Rank</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot><tr><td colspan="10">Terbaik ${fmt(G.best)} · rata-rata ${fmt(G.mean)} · terburuk ${fmt(G.worst)} · simpangan baku ${fmt(Math.sqrt(sum(f.map(x => (x - G.mean) ** 2)) / f.length))}</td><td></td><td></td></tr></tfoot>`;
+  renderStep3Detail();
+}
+function renderStep3Detail() {
+  const R = S.run, G = curG(), i = S.v.sel, ind = G.pop[i], e = G.evals[i];
+  const [P, L] = R.dims, prm = R.prm, items = R.items, N = items.length;
+  const steps = stepsOf(ind, e, items);
+  const rows = steps.map(s => {
+    const it = items[s.id], b = s.b;
+    if (!b) return `<tr class="off"><td class="num">${s.k + 1}</td><td>${chip(s.id)}</td><td class="num">${s.r}</td><td>${s.p}×${s.l}×${s.t}</td><td class="bad">tidak muat</td><td class="num">${it.w}</td><td class="num">${it.v}</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>`;
+    return `<tr><td class="num">${s.k + 1}</td><td>${chip(s.id)}</td><td class="num">${s.r}</td><td>${s.p}×${s.l}×${s.t}</td><td>(${b.x}, ${b.y}, ${b.z})</td><td class="num">${it.w}</td><td class="num">${it.v}</td><td class="num">${fmt(b.rho, 4)}</td><td class="num">${fmt(b.mxi, 1)}</td><td class="num">${fmt(b.myi, 1)}</td><td class="num">${b.z === 0 ? '<span class="muted">lantai</span>' : b.vsum > 0 ? `${fmt(b.vsum, 4)} <span class="muted">(${b.vcells} sel)</span>` : fmt(0, 4)}</td></tr>`;
+  }).join('');
+  const table = `<div class="tbl-wrap tall"><table class="tbl"><thead><tr><th class="num">Langkah</th><th>ID</th><th class="num">rot</th><th>p'×l'×t'</th><th>Posisi (x, y, z)</th><th class="num">w</th><th class="num">v</th><th class="num">ρ</th><th class="num" title="w·(x + p'/2 − P/2)">Mx<sub>i</sub></th><th class="num" title="w·(y + l'/2 − L/2)">My<sub>i</sub></th><th class="num">Σ⁺Δρ alas</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="5">Σ dimuat: ${e.nLoaded} barang</td><td class="num">${e.weight}</td><td class="num">${e.value}</td><td></td><td class="num">${fmt(e.mx, 1)}</td><td class="num">${fmt(e.my, 1)}</td><td class="num">${fmt(e.sumV, 4)}</td></tr></tfoot></table></div>`;
+  const vs = e.placed.map(b => items[b.id].v), ws = e.placed.map(b => items[b.id].w);
+  const left = steps.filter(s => !s.b);
+  const calc = `<div class="calc">
+    <div class="lbl">Nilai total</div><div class="f">V = Σv = ${vs.join(' + ') || '0'} = <span class="res">${e.value}</span></div>
+    <div class="lbl">Berat total</div><div class="f">W = Σw = ${ws.join(' + ') || '0'} = <span class="res">${e.weight}</span></div>
+    <div class="lbl">Penalti berat</div><div class="f">P<sub>berat</sub> = α·max(0, W − W<sub>maks</sub>) = ${prm.alpha} × max(0, ${e.weight} − ${R.wmax}) = ${prm.alpha} × ${e.over} = <span class="res">${fmt(e.pW)}</span></div>
+    <div class="lbl">Pusat massa x</div><div class="f">dx = Mx / W = ${fmt(e.mx, 2)} / ${e.weight} = <span class="res">${fmt(e.dx, 4)}</span> <span class="muted">(P/2 = ${P / 2})</span></div>
+    <div class="lbl">Pusat massa y</div><div class="f">dy = My / W = ${fmt(e.my, 2)} / ${e.weight} = <span class="res">${fmt(e.dy, 4)}</span> <span class="muted">(L/2 = ${L / 2})</span></div>
+    <div class="lbl">Penalti seimbang</div><div class="f">P<sub>seimbang</sub> = β·(|dx| + |dy|) = ${prm.beta} × (${fmt(Math.abs(e.dx), 4)} + ${fmt(Math.abs(e.dy), 4)}) = <span class="res">${fmt(e.pB, 4)}</span></div>
+    <div class="lbl">Penalti vertikal</div><div class="f">P<sub>vertikal</sub> = ε·Σ max(0, ρ<sub>atas</sub> − ρ<sub>bawah</sub>) = ${prm.epsilon} × ${fmt(e.sumV, 4)} = <span class="res">${fmt(e.pV, 4)}</span></div>
+    <div class="lbl total">Fitness</div><div class="f total">F = V − P<sub>berat</sub> − P<sub>seimbang</sub> − P<sub>vertikal</sub> = ${e.value} − ${fmt(e.pW)} − ${fmt(e.pB, 4)} − ${fmt(e.pV, 4)} = <span class="res" style="color:var(--accent);font-size:14px">${fmt(e.fitness, 4)}</span></div>
+  </div>`;
+  $('#s3detail').innerHTML = `<div class="split">
+    <div class="panel"><h3>Proses decode individu #${i + 1} (Generasi ${G.g})</h3>
+      <p class="small muted">Gen order diproses dari kiri ke kanan. Setiap barang ditempatkan pada posisi (x, y, z) pertama dengan prioritas z → x → y yang: berada di dalam kontainer, tidak tumpang tindih, dan bila z &gt; 0 luas alas yang tertopang ≥ η·p'·l' = ${prm.eta}·p'·l'. Barang yang tidak mendapat posisi dilewati. Ikuti animasinya dengan tombol ▶ di bawah tampilan 3D.</p>
+      ${table}</div>
+    <div class="panel"><h3>Perhitungan fitness</h3>${calc}
+      <h3>Barang tidak termuat (${left.length})</h3>
+      <p class="small">${left.length ? left.map(s => `${chip(s.id)} <span class="muted">${items[s.id].p}×${items[s.id].l}×${items[s.id].t}, w ${items[s.id].w}, v ${items[s.id].v}</span>`).join(' &nbsp; ') : '<span class="good">Semua barang termuat.</span>'}</p>
+      <p class="small muted">Mx<sub>i</sub> = w·(x + p'/2 − P/2) dan My<sub>i</sub> = w·(y + l'/2 − L/2) adalah momen tiap barang terhadap tengah lantai; Mx = ΣMx<sub>i</sub>, My = ΣMy<sub>i</sub>. ρ = w / volume (massa jenis). Σ⁺Δρ menjumlahkan, untuk setiap sel alas barang yang berada di z &gt; 0, selisih positif antara ρ barang tersebut dan ρ sel di bawahnya (0 bila kosong).</p>
+    </div></div>`;
+}
+
+// ---------------- STEP 4 ----------------
+function renderBars() {
+  const R = S.run, G = curG(), host = $('#barBox');
+  const W = Math.max(280, host.clientWidth || 600), H = 180, ml = 54, mr = 8, mt = 10, mb = 26;
+  const vals = G.ranking.map(i => G.fit[i]);
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (hi - lo < 1e-9) hi = lo + 1;
+  const {ticks, step} = niceTicks(lo, hi, 4);
+  lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+  const n = vals.length, bw = (W - ml - mr) / n;
+  const Y = v => mt + (hi - v) / (hi - lo) * (H - mt - mb);
+  const nE = G.stop ? 0 : G.elites.length;
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Fitness populasi diurutkan">`;
+  svg += `<g class="grid">${ticks.map(v => `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}</g>`;
+  svg += ticks.map(v => `<text x="${ml - 8}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${tickFmt(v, step)}</text>`).join('');
+  G.ranking.forEach((i, r) => {
+    const v = G.fit[i], y0 = Y(0), y1 = Y(v);
+    svg += `<rect class="bar ${r < nE ? 'elite' : ''} ${i === S.v.sel ? 'sel' : ''}" data-i="${i}" x="${(ml + r * bw + bw * 0.12).toFixed(1)}" width="${Math.max(1, bw * 0.76).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" height="${Math.max(1, Math.abs(y1 - y0)).toFixed(1)}" rx="1.5"><title>Peringkat ${r + 1} · Individu #${i + 1} · F = ${fmt(v)}</title></rect>`;
+  });
+  svg += `<line class="zero" x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  svg += `<text x="${ml}" y="${H - 6}">peringkat 1 (terbaik)</text><text x="${W - mr}" y="${H - 6}" text-anchor="end">peringkat ${n}</text></svg>`;
+  host.innerHTML = svg;
+  $$('rect.bar', host).forEach(r => r.addEventListener('click', () => setSel(Number(r.dataset.i))));
+}
+function renderStep4() {
+  const R = S.run, G = curG();
+  renderBars();
+  if (G.stop) {
+    $('#s4sub').textContent = `Generasi ${G.g} adalah generasi akhir.`;
+    const b = G.ranking[0];
+    $('#s4body').innerHTML = `<div class="note info">Kriteria berhenti terpenuhi, sehingga tidak ada generasi berikutnya yang perlu diisi elit. Individu peringkat 1 (#${b + 1}, F = ${fmt(G.fit[b])}) menjadi solusi akhir — lihat bagian Hasil Akhir.</div>`;
+    return;
+  }
+  $('#s4sub').innerHTML = `Populasi Generasi ${G.g} diurutkan menurut fitness. ${G.elites.length} individu teratas (<span style="color:var(--accent);font-weight:650">biru</span>) disalin utuh ke Generasi ${G.g + 1} tanpa crossover maupun mutasi, sehingga solusi terbaik tidak pernah hilang.`;
+  const rows = G.elites.map((i, r) => {
+    const e = G.evals[i];
+    return `<tr class="click" data-i="${i}"><td class="num">${r + 1}</td><td>#${i + 1}</td><td class="num strong">${fmt(e.fitness)}</td><td class="num">${e.value}</td><td class="num">${e.weight}</td><td class="num">${e.nLoaded}</td><td>${chipsHTML(G.pop[i].order)}</td><td>${bitsHTML(G.pop[i].rot)}</td><td>→ #${r + 1} (Gen ${G.g + 1})</td></tr>`;
+  }).join('');
+  $('#s4body').innerHTML = G.elites.length
+    ? `<div class="tbl-wrap"><table class="tbl" id="eliteTbl"><thead><tr><th class="num">Rank</th><th>Ind</th><th class="num">Fitness</th><th class="num">V</th><th class="num">W</th><th class="num">Dimuat</th><th>Gen order</th><th>Gen rot</th><th>Disalin ke</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : '<div class="note warn">Jumlah elit = 0: tidak ada individu yang disalin langsung; seluruh generasi berikutnya berasal dari evolusi.</div>';
+  $$('#eliteTbl tbody tr').forEach(tr => tr.addEventListener('click', () => setSel(Number(tr.dataset.i), '#ov')));
+}
+
+// ---------------- STEP 5 ----------------
+function renderStep5() {
+  const R = S.run, G = curG();
+  if (G.stop) {
+    $('#s5sub').textContent = `Generasi ${G.g} adalah generasi akhir.`;
+    $('#s5body').innerHTML = '<div class="note info">Evolusi tidak dijalankan lagi karena kriteria berhenti (langkah 6) sudah terpenuhi pada generasi ini.</div>';
+    return;
+  }
+  const G2 = R.gens[S.v.gi + 1], prm = R.prm;
+  $('#s5sub').innerHTML = `Mengisi ${G.offspring.length} slot sisa Generasi ${G.g + 1}: dua induk dipilih dengan turnamen (k = ${Math.min(prm.tour, G.pop.length)}), di-crossover dengan peluang p<sub>c</sub> = ${prm.pc} (OX1 pada order, uniform pada rot), lalu dimutasi (swap p = ${prm.pswap}, bit-flip p = ${prm.pflip} per gen).`;
+  const nX = G.offspring.filter(c => c.crossed).length, nS = G.offspring.filter(c => c.swap).length, nF = sum(G.offspring.map(c => c.flips.length));
+  const better = G.offspring.filter(c => G2.fit[c.target] > Math.max(G.fit[c.p1], G.fit[c.p2])).length;
+  const rows = G.offspring.map((c, j) => {
+    const f = G2.fit[c.target], pf = Math.max(G.fit[c.p1], G.fit[c.p2]);
+    return `<tr class="click ${j === S.v.child ? 'sel' : ''}" data-j="${j}"><td>#${c.target + 1}</td><td class="num">${c.pair + 1}.${c.which + 1}</td>
+      <td>${c.tA.contenders.map(i => '#' + (i + 1)).join(', ')} → <b>#${c.tA.winner + 1}</b></td><td>${c.tB.contenders.map(i => '#' + (i + 1)).join(', ')} → <b>#${c.tB.winner + 1}</b></td>
+      <td>#${c.p1 + 1} × #${c.p2 + 1}</td><td class="num">${fmt(c.rc, 3)}</td><td>${c.crossed ? `ya · [${c.cut[0]}, ${c.cut[1]})` : '<span class="muted">tidak</span>'}</td>
+      <td>${c.swap ? `pos ${c.swap[0]} ↔ ${c.swap[1]}` : '<span class="muted">–</span>'}</td><td>${c.flips.length ? 'ID ' + c.flips.join(', ') : '<span class="muted">–</span>'}</td>
+      <td class="num strong">${fmt(f)}</td><td class="num ${f > pf ? 'good' : f < pf ? 'bad' : ''}">${sfmt(f - pf)}</td></tr>`;
+  }).join('');
+  $('#s5body').innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="k">Anak dibuat</div><div class="v">${G.offspring.length}</div><div class="s">${G.offspring.length ? G.offspring[G.offspring.length - 1].pair + 1 : 0} pasangan induk</div></div>
+      <div class="kpi"><div class="k">Crossover terjadi</div><div class="v">${nX}</div><div class="s">r &lt; p<sub>c</sub> = ${prm.pc}</div></div>
+      <div class="kpi"><div class="k">Mutasi swap</div><div class="v">${nS}</div><div class="s">individu</div></div>
+      <div class="kpi"><div class="k">Bit di-flip</div><div class="v">${nF}</div><div class="s">total gen rot</div></div>
+      <div class="kpi"><div class="k">Anak &gt; induk terbaiknya</div><div class="v">${better}</div><div class="s">dari ${G.offspring.length}</div></div>
+    </div>
+    <p class="small muted">Klik baris untuk melihat proses gen demi gen. Kolom “Ind” adalah nomor anak di Generasi ${G.g + 1}; nomor induk merujuk ke Generasi ${G.g}.</p>
+    <div class="tbl-wrap"><table class="tbl" id="offTbl"><thead><tr><th>Ind (Gen ${G.g + 1})</th><th class="num">Pasangan</th><th>Turnamen A</th><th>Turnamen B</th><th>Induk 1 × 2</th><th class="num">r crossover</th><th>OX1 [a, b)</th><th>Swap</th><th>Bit-flip</th><th class="num">Fitness anak</th><th class="num">vs induk terbaik</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div id="childDetail" style="margin-top:16px"></div>`;
+  renderChildDetail();
+}
+function renderChildDetail() {
+  const R = S.run, G = curG(), G2 = R.gens[S.v.gi + 1], c = G.offspring[S.v.child], host = $('#childDetail');
+  if (!c || !host) return;
+  const prm = R.prm, N = R.items.length, A = G.pop[c.p1], B = G.pop[c.p2];
+  const tour = (t, label) => `<div class="tour"><span class="lbl">${label}</span>${t.contenders.map(i => `<span class="pill ${i === t.winner ? 'win' : ''}">#${i + 1} <small>F ${fmt(G.fit[i])}</small></span>`).join('')}<span>→ pemenang <b>#${t.winner + 1}</b></span></div>`;
+  let h = `<div class="panel"><h3>a. Seleksi turnamen</h3>
+    <p class="small muted">Ambil ${c.tA.contenders.length} individu acak (tanpa pengembalian), pemenangnya yang fitness-nya terbesar.</p>
+    ${tour(c.tA, 'Turnamen A')}${tour(c.tB, 'Turnamen B')}
+    <p class="small">Pasangan ${c.pair + 1} menghasilkan dua anak; ini anak ke-${c.which + 1}, sehingga <b>induk 1 = #${c.p1 + 1}</b> dan <b>induk 2 = #${c.p2 + 1}</b>.</p>
+    <h3>b. Crossover</h3>
+    <p class="small">r = ${fmt(c.rc, 4)} ${c.crossed ? '&lt;' : '≥'} p<sub>c</sub> = ${prm.pc} → ${c.crossed ? '<b>crossover dilakukan</b>' : '<b>tanpa crossover</b>, anak = salinan induk 1'}.</p>`;
+  if (c.crossed) {
+    const [a, b] = c.cut, ox = oxWithCuts(A.order, B.order, a, b), seg = new Set(A.order.slice(a, b));
+    const inSeg = j => j >= a && j < b;
+    h += `<p class="small"><b>Order Crossover (OX1)</b> pada gen order — titik potong a = ${a}, b = ${b}: segmen posisi ${a}…${b - 1} disalin dari induk 1 (kotak biru). Posisi lain diisi gen induk 2 yang belum ada di segmen, dibaca mulai posisi b = ${b} lalu berputar: [${ox.fill.join(', ')}] → posisi [${ox.slots.join(', ')}].</p>`;
+    h += geneGrid({label: 'Posisi', cells: range(N)}, [
+      {label: `Induk 1 (#${c.p1 + 1})`, cells: A.order.map((id, j) => gChip(id, inSeg(j) ? 'seg' : 'dim'))},
+      {label: `Induk 2 (#${c.p2 + 1})`, cells: B.order.map(id => gChip(id, seg.has(id) ? 'dim' : ''))},
+      {label: 'Anak (OX1)', cells: c.pre.order.map((id, j) => gChip(id, inSeg(j) ? 'seg' : ''))},
+    ]);
+    h += `<p class="small"><b>Uniform crossover</b> pada gen rot — mask acak per ID barang: 1 = ambil dari induk 1, 0 = dari induk 2.</p>`;
+    h += geneGrid({label: 'ID barang', cells: range(N)}, [
+      {label: `rot induk 1`, cells: A.rot.map((v, j) => gBit(v, c.mask[j] ? '' : 'dim'))},
+      {label: `rot induk 2`, cells: B.rot.map((v, j) => gBit(v, c.mask[j] ? 'dim' : ''))},
+      {label: 'mask', cells: c.mask.map(m => ({text: m, cls: 'flat'}))},
+      {label: 'rot anak', cells: c.pre.rot.map(v => gBit(v))},
+    ]);
+  }
+  h += `<h3>c. Mutasi</h3>
+    <p class="small"><b>Swap</b>: r = ${fmt(c.rs, 4)} ${c.swap ? '&lt;' : '≥'} p = ${prm.pswap} → ${c.swap ? `tukar gen order pada posisi ${c.swap[0]} dan ${c.swap[1]} (barang ${chip(c.pre.order[c.swap[0]])} ↔ ${chip(c.pre.order[c.swap[1]])})` : 'tidak ada swap'}.<br>
+    <b>Bit-flip</b>: tiap gen rot dibalik dengan peluang ${prm.pflip} → ${c.flips.length ? `dibalik pada ID barang ${c.flips.join(', ')}` : 'tidak ada bit yang dibalik'}.</p>`;
+  const fin = G2.pop[c.target];
+  if (c.swap || c.flips.length) {
+    const sw = new Set(c.swap || []), fl = new Set(c.flips);
+    h += geneGrid({label: 'Posisi', cells: range(N)}, [
+      {label: 'order sebelum', cells: c.pre.order.map((id, j) => gChip(id, sw.has(j) ? 'mut' : ''))},
+      {label: 'order sesudah', cells: fin.order.map((id, j) => gChip(id, sw.has(j) ? 'mut' : ''))},
+    ]);
+    h += geneGrid({label: 'ID barang', cells: range(N)}, [
+      {label: 'rot sebelum', cells: c.pre.rot.map((v, j) => gBit(v, fl.has(j) ? 'mut' : ''))},
+      {label: 'rot sesudah', cells: fin.rot.map((v, j) => gBit(v, fl.has(j) ? 'mut' : ''))},
+    ]);
+  }
+  const e2 = G2.evals[c.target];
+  h += `<h3>d. Hasil</h3><p class="small">Kromosom akhir menjadi <b>individu #${c.target + 1} di Generasi ${G2.g}</b> dengan fitness <b>${fmt(e2.fitness)}</b> (V ${e2.value}, W ${e2.weight}, ${e2.nLoaded}/${N} barang dimuat; peringkat ${G2.rankOf[c.target] + 1}). Induk: #${c.p1 + 1} F ${fmt(G.fit[c.p1])}, #${c.p2 + 1} F ${fmt(G.fit[c.p2])}.</p>
+    <button class="btn sm" id="goChild">Buka individu ini di Generasi ${G2.g} →</button></div>`;
+  host.innerHTML = h;
+  $('#goChild').onclick = () => { setGen(S.v.gi + 1); setSel(c.target, '#ov'); };
+}
+
+// ---------------- STEP 6 ----------------
+function renderStep6() {
+  const R = S.run, G = curG(), prm = R.prm, gi = S.v.gi;
+  $('#s6sub').innerHTML = `Kriteria: berhenti bila |Δ fitness terbaik| &lt; δ = ${prm.tol} selama K = ${prm.patience} generasi berturut-turut, atau Generasi ${prm.maxGen} tercapai. Selain itu kembali ke langkah 3.`;
+  let calc;
+  if (gi === 0) calc = `<div class="calc"><div class="lbl">F* Generasi 1</div><div class="f"><span class="res">${fmt(G.best, 4)}</span></div><div class="lbl">Δ</div><div class="f">belum ada pembanding (generasi pertama) → penghitung stagnan = 0</div></div>`;
+  else {
+    const P = R.gens[gi - 1];
+    calc = `<div class="calc">
+      <div class="lbl">F* Generasi ${G.g}</div><div class="f">${fmt(G.best, 4)}</div>
+      <div class="lbl">F* Generasi ${P.g}</div><div class="f">${fmt(P.best, 4)}</div>
+      <div class="lbl">Δ</div><div class="f">${fmt(G.best, 4)} − ${fmt(P.best, 4)} = <span class="res">${sfmt(G.delta, 4)}</span></div>
+      <div class="lbl">Signifikan?</div><div class="f">|Δ| = ${fmt(Math.abs(G.delta), 4)} ${G.small ? '&lt;' : '≥'} δ = ${prm.tol} → ${G.small ? '<span class="warn">tidak signifikan</span>' : '<span class="good">berubah signifikan</span>'}</div>
+      <div class="lbl">Stagnan</div><div class="f">${G.small ? `${G.stagnantBefore} + 1 = ` : 'di-reset → '}<span class="res">${G.stagnant}</span> dari K = ${prm.patience}</div>
+    </div>`;
+  }
+  const pct = Math.min(100, 100 * G.stagnant / prm.patience);
+  const dec = G.stop
+    ? `<div class="decision stop"><div><div class="big">Berhenti di Generasi ${G.g}</div>${G.stop === 'converged' ? `Fitness terbaik tidak berubah signifikan selama ${prm.patience} generasi berturut-turut (konvergen).` : `Batas Generasi maksimum (${prm.maxGen}) tercapai sebelum konvergen.`}</div></div>`
+    : `<div class="decision cont"><div><div class="big">Lanjut ke Generasi ${G.g + 1}</div>Kriteria belum terpenuhi → kembali ke langkah 3 dengan populasi hasil langkah 4–5.</div><button class="btn sm primary" id="goNext" style="margin-left:auto">Generasi ${G.g + 1} →</button></div>`;
+  const from = Math.max(0, gi - prm.patience), win = R.gens.slice(from, gi + 1);
+  const rows = win.map(x => `<tr class="${x.g === G.g ? 'sel' : ''}"><td>${x.g}</td><td class="num">${fmt(x.best, 4)}</td><td class="num">${sfmt(x.delta, 4)}</td><td>${x.delta === null ? '–' : x.small ? '<span class="warn">&lt; δ</span>' : '<span class="good">≥ δ</span>'}</td><td class="num">${x.stagnant}</td><td class="num">${fmt(x.mean, 2)}</td></tr>`).join('');
+  $('#s6body').innerHTML = `<div class="split"><div class="panel">${calc}
+      <p class="small muted" style="margin:14px 0 0">Penghitung stagnan ${G.stagnant}/${prm.patience}</p><div class="meter"><div style="width:${pct}%"></div></div>
+      ${dec}</div>
+    <div class="panel"><h3>Riwayat ${win.length} generasi terakhir</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Gen</th><th class="num">F* terbaik</th><th class="num">Δ</th><th>|Δ| vs δ</th><th class="num">Stagnan</th><th class="num">Rata-rata</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${R.prm.elit >= 1 ? '<p class="small muted" style="margin-top:8px">Karena elitisme, F* tidak pernah turun antar generasi.</p>' : ''}</div></div>`;
+  const gn = $('#goNext'); if (gn) gn.onclick = () => { setGen(S.v.gi + 1); $('#step2').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+}
+
+// ---------------- FINAL ----------------
+function renderFinal() {
+  const R = S.run, items = R.items, N = items.length, [P, L, T] = R.dims;
+  const bg = R.gens[R.best.gi], ind = bg.pop[R.best.idx], e = bg.evals[R.best.idx];
+  const last = R.gens[R.gens.length - 1];
+  const errs = validate(e.placed, R.dims, R.prm.eta);
+  $('#fsub').innerHTML = `GA berhenti di Generasi ${last.g} karena ${last.stop === 'converged' ? `fitness terbaik tidak berubah signifikan (|Δ| &lt; ${R.prm.tol}) selama ${R.prm.patience} generasi` : `batas Generasi maksimum ${R.prm.maxGen} tercapai`}. Solusi terbaik pertama kali muncul di Generasi ${bg.g}.`;
+  const kp = [
+    ['Fitness terbaik', fmt(e.fitness, 4), `Generasi ${bg.g}, individu #${R.best.idx + 1}`, 'hero'],
+    ['Nilai V', e.value, `dari ${sum(items.map(x => x.v))} tersedia`],
+    ['Berat W', `${e.weight} / ${R.wmax}`, e.weight > R.wmax ? '<span class="bad">melebihi kapasitas</span>' : 'di bawah kapasitas'],
+    ['Utilisasi ruang', fmt(100 * e.util, 2) + '%', `${e.vol} / ${P * L * T} voxel`],
+    ['Barang dimuat', `${e.nLoaded}/${N}`, `${N - e.nLoaded} tidak termuat`],
+    ['Penalti total', fmt(e.pW + e.pB + e.pV), `berat ${fmt(e.pW)} · seimbang ${fmt(e.pB)} · vertikal ${fmt(e.pV)}`],
+    ['Pusat massa', `${sfmt(e.dx, 2)}, ${sfmt(e.dy, 2)}`, 'offset (dx, dy) dari tengah'],
+    ['Komputasi', `${R.gens.length} gen`, `${R.nEval.toLocaleString('id-ID')} evaluasi unik · ${fmt(R.ms / 1000, 2)} s`],
+  ];
+  const placedSorted = e.placed.slice().sort((a, b) => a.z - b.z || a.x - b.x || a.y - b.y);
+  const prow = placedSorted.map(b => `<tr><td>${chip(b.id)}</td><td>(${b.x}, ${b.y}, ${b.z})</td><td>${b.p}×${b.l}×${b.t}</td><td>${b.rot ? 'ya' : '–'}</td><td class="num">${items[b.id].w}</td><td class="num">${items[b.id].v}</td><td class="num">${b.k + 1}</td></tr>`).join('');
+  const left = items.filter(it => !e.placed.some(b => b.id === it.id));
+  const grow = R.gens.map((G, gi) => {
+    const b = G.evals[G.ranking[0]];
+    return `<tr class="click" data-g="${gi}"><td>${G.g}${G.stop ? ' <span class="tag good">akhir</span>' : ''}</td><td class="num strong">${fmt(G.best)}</td><td class="num">${fmt(G.mean)}</td><td class="num">${fmt(G.worst)}</td><td class="num">${sfmt(G.delta, 3)}</td><td class="num">${G.stagnant}</td><td class="num">${b.value}</td><td class="num">${b.weight}</td><td class="num">${fmt(b.pW)}</td><td class="num">${fmt(b.pB)}</td><td class="num">${fmt(b.pV)}</td><td class="num">${fmt(100 * b.util, 1)}%</td><td class="num">${b.nLoaded}/${N}</td></tr>`;
+  }).join('');
+  $('#fbody').innerHTML = `<div class="kpis">${kp.map(([k, v, s, c]) => `<div class="kpi ${c || ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+    <div class="note ${errs.length ? 'warn' : 'info'}" style="margin-top:0">Validasi hard constraint (batas, tumpang tindih, penopang): ${errs.length ? '<b>GAGAL</b> — ' + errs.join('; ') : '<b class="good">LOLOS</b>'} <button class="btn sm" id="showBest" style="margin-left:auto">Tampilkan di 3D</button></div>
+    <h3>Kromosom terbaik</h3>
+    ${geneGrid({label: 'Posisi', cells: range(N)}, [{label: 'order', cells: ind.order.map(id => gChip(id))}])}
+    ${geneGrid({label: 'ID barang', cells: range(N)}, [{label: 'rot', cells: ind.rot.map(b => gBit(b))}])}
+    <div class="split rev" style="margin-top:8px">
+      <div class="panel"><h3>Penempatan barang (urut z, x, y)</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>(x, y, z)</th><th>p'×l'×t'</th><th>Rot</th><th class="num">w</th><th class="num">v</th><th class="num">Langkah</th></tr></thead><tbody>${prow}</tbody></table></div>
+        <p class="small" style="margin-top:10px"><b>Tidak termuat:</b> ${left.length ? left.map(it => `${chip(it.id)} <span class="muted">${it.p}×${it.l}×${it.t}, w ${it.w}, v ${it.v}</span>`).join(' &nbsp; ') : 'tidak ada'}</p></div>
+      <div class="panel"><h3>Ringkasan per generasi (individu terbaik)</h3><p class="small muted">Klik baris untuk melompat ke generasi tersebut.</p><div class="tbl-wrap"><table class="tbl" id="genTbl"><thead><tr><th>Gen</th><th class="num">Terbaik</th><th class="num">Rata-rata</th><th class="num">Terburuk</th><th class="num">Δ</th><th class="num">Stagnan</th><th class="num">V</th><th class="num">W</th><th class="num">P<sub>b</sub></th><th class="num">P<sub>s</sub></th><th class="num">P<sub>v</sub></th><th class="num">Util</th><th class="num">Dimuat</th></tr></thead><tbody>${grow}</tbody></table></div></div>
+    </div>`;
+  $('#showBest').onclick = () => { setGen(R.best.gi); setSel(R.best.idx, '#ov'); };
+  $$('#genTbl tbody tr').forEach(tr => tr.addEventListener('click', () => setGen(Number(tr.dataset.g))));
+}
+
+// ======================================================================
+// PLAYERS
+// ======================================================================
+let genTimer = null, decTimer = null;
+const PLAY_ICON = '<svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z"/></svg>', PAUSE_ICON = '<svg viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>';
+function stopPlay() { clearInterval(genTimer); genTimer = null; $('#gPlay').innerHTML = PLAY_ICON + '<span>Putar</span>'; }
+function togglePlay() {
+  if (genTimer) { stopPlay(); return; }
+  if (S.v.gi >= S.run.gens.length - 1) setGen(0);
+  $('#gPlay').innerHTML = PAUSE_ICON + '<span>Jeda</span>';
+  genTimer = setInterval(() => { if (S.v.gi >= S.run.gens.length - 1) stopPlay(); else setGen(S.v.gi + 1); }, 900);
+}
+function stopDecPlay() { clearInterval(decTimer); decTimer = null; $('#dPlay').innerHTML = PLAY_ICON; }
+function toggleDecPlay() {
+  if (decTimer) { stopDecPlay(); return; }
+  const N = S.run.items.length;
+  if (S.v.step === null || S.v.step >= N) S.v.step = 0;
+  $('#dPlay').innerHTML = PAUSE_ICON;
+  renderViewer();
+  decTimer = setInterval(() => {
+    if (S.v.step >= N) { stopDecPlay(); return; }
+    S.v.step++; renderViewer();
+  }, 550);
+}
+
+// ======================================================================
+// EVENTS
+// ======================================================================
+function bind() {
+  // stepper α β ε
+  $$('.stepper').forEach(st => {
+    const k = st.dataset.k, step = Number(st.dataset.step), inp = $('input', st);
+    $$('button', st).forEach(b => b.addEventListener('click', () => {
+      const cur = Number(inp.value);
+      const v = Math.max(0, Math.round(((isFinite(cur) ? cur : S.prm[k]) + Number(b.dataset.d) * step) * 1000) / 1000);
+      inp.value = v; S.prm[k] = v; inp.classList.remove('invalid'); markStale();
+    }));
+  });
+  for (const f of [...MAIN, ...ADV]) {
+    $('#in-' + f.k).addEventListener('input', e => { const v = fieldOk(f, e.target); if (v !== null) { S.prm[f.k] = v; markStale(); } });
+  }
+  $('#btnRun').addEventListener('click', runNow);
+  $('#btnRerun').addEventListener('click', runNow);
+  $('#btnDefaults').addEventListener('click', () => { S.prm = {...PRM_DEF}; syncInputs(); markStale(); });
+
+  // kontainer
+  [['#in-P', 0], ['#in-L', 1], ['#in-T', 2]].forEach(([sel, d]) => $(sel).addEventListener('input', e => {
+    const v = Number(e.target.value), ok = Number.isInteger(v) && v >= 1 && v <= 60;
+    e.target.classList.toggle('invalid', !ok);
+    if (ok) { S.dims[d] = v; renderItems(); markStale(); }
+  }));
+  $('#in-wmax').addEventListener('input', e => {
+    const v = Number(e.target.value), ok = e.target.value !== '' && isFinite(v) && v >= 0;
+    e.target.classList.toggle('invalid', !ok);
+    if (ok) { S.wmax = v; renderItems(); markStale(); }
+  });
+  $('#in-wauto').addEventListener('change', e => { S.wmaxAuto = e.target.checked; $('#in-wmax').disabled = S.wmaxAuto; recomputeWmax(); renderItems(); markStale(); });
+
+  // barang
+  $('#btnGen').addEventListener('click', () => {
+    const n = Number($('#in-gn').value), seed = Number($('#in-gs').value);
+    if (!(Number.isInteger(n) && n >= 2 && n <= 80)) { $('#in-gn').classList.add('invalid'); return; }
+    $('#in-gn').classList.remove('invalid');
+    setItems(generateItems(n, Number.isFinite(seed) ? seed : 0));
+  });
+  $('#btnResetItems').addEventListener('click', () => {
+    S.dims = DEFAULT_DIMS.slice(); S.wmaxAuto = true; syncInputs();
+    setItems(DEFAULT_ITEMS.map(([p, l, t, w, v]) => ({p, l, t, w, v})));
+  });
+  $('#itemTbl').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (S.items.length <= 2) { status('Minimal harus ada 2 barang.', 'bad'); return; }
+    const items = S.items.slice(); items.splice(Number(b.dataset.del), 1); setItems(items);
+  });
+  $('#btnAdd').addEventListener('click', () => { $('#addCount').value = 3; $('#dlgCount').showModal(); $('#addCount').select(); });
+  $$('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close('cancel')));
+  $('#dlgCount').addEventListener('close', () => {
+    if ($('#dlgCount').returnValue !== 'ok') return;
+    const n = Math.max(1, Math.min(50, Math.round(Number($('#addCount').value) || 1)));
+    openItemForm(n);
+  });
+  $('#newTbl').addEventListener('input', updateNewRows);
+  $('#btnRandNew').addEventListener('click', randomFillNew);
+  $('#dlgItems').addEventListener('close', () => {
+    if ($('#dlgItems').returnValue !== 'ok') return;
+    const add = $$('#newTbl tbody tr').map(tr => {
+      const v = k => Math.round(Number($(`input[name^="${k}"]`, tr).value));
+      return {p: v('p'), l: v('l'), t: v('t'), w: v('w'), v: v('v'), custom: true};
+    }).filter(it => ['p', 'l', 't', 'w', 'v'].every(k => it[k] >= 1));
+    if (add.length) { setItems([...S.items, ...add]); status(`${add.length} barang ditambahkan (ID ${S.items.length - add.length}…${S.items.length - 1}). Klik <b>Jalankan GA</b> untuk menghitung ulang.`, 'warn'); }
+  });
+
+  // navigasi generasi
+  $('#gFirst').addEventListener('click', () => { stopPlay(); setGen(0); });
+  $('#gPrev').addEventListener('click', () => { stopPlay(); setGen(S.v.gi - 1); });
+  $('#gNext').addEventListener('click', () => { stopPlay(); setGen(S.v.gi + 1); });
+  $('#gLast').addEventListener('click', () => { stopPlay(); setGen(S.run.gens.length - 1); });
+  $('#gPlay').addEventListener('click', togglePlay);
+  $('#gRange').addEventListener('input', e => { stopPlay(); setGen(Number(e.target.value) - 1); });
+  document.addEventListener('keydown', e => {
+    if (!S.run || document.querySelector('dialog[open]')) return;
+    if (e.target.closest('input, select, textarea')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); setGen(S.v.gi + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); setGen(S.v.gi - 1); e.preventDefault(); }
+  });
+
+  // viewer
+  $('#vReset').addEventListener('click', () => viewer.reset());
+  $('#dPlay').addEventListener('click', toggleDecPlay);
+  $('#dRange').addEventListener('input', e => { stopDecPlay(); S.v.step = Number(e.target.value); renderViewer(); });
+  $('#showMean').addEventListener('change', renderChart);
+
+  // tabel klik
+  const rowSel = e => { const tr = e.target.closest('tr[data-i]'); if (tr) setSel(Number(tr.dataset.i)); };
+  $('#popTbl').addEventListener('click', rowSel);
+  $('#fitTbl').addEventListener('click', rowSel);
+  $('#s3sort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.v.sort = b.dataset.s; renderStep3(); });
+  $('#s5body').addEventListener('click', e => {
+    const tr = e.target.closest('#offTbl tr[data-j]'); if (!tr) return;
+    S.v.child = Number(tr.dataset.j);
+    $$('#offTbl tbody tr').forEach(r => r.classList.toggle('sel', r === tr));
+    renderChildDetail();
+  });
+
+  // tema
+  $('#btnTheme').addEventListener('click', () => {
+    theme = theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* abaikan */ }
+    applyTheme(theme);
+  });
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => viewer.request());
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.run) { renderChart(); renderBars(); } }, 120); });
+}
+
+// ======================================================================
+// INIT
+// ======================================================================
+load();
+buildAdv();
+syncInputs();
+if (S.wmaxAuto) recomputeWmax();
+applyTheme(theme);
+renderItems();
+bind();
+status('');
+runNow();
+})();
+</script>
+</body>
+</html>
