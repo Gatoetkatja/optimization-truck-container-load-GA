@@ -53,8 +53,6 @@ p{margin:0 0 8px}
 .good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
 
 header.top{padding:28px 0 6px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:650}
-.lede{color:var(--ink-2);max-width:82ch;margin:0}
 .flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12.5px}
 .flow span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
 .flow b{color:var(--accent)}
@@ -103,7 +101,24 @@ details.adv summary{cursor:pointer;padding:11px 0;font-weight:600;color:var(--in
 .run-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .progress{flex:1;min-width:120px;max-width:300px;height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden}
 .progress>div{height:100%;width:0;background:var(--accent);transition:width .15s}
-.formula{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:8px 0 14px;overflow-x:auto;white-space:nowrap}
+/* notasi matematika */
+.math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:.01em}
+.math var,.calc .f var{font-style:italic}
+.math sub,.calc .f sub{font-family:var(--sans);font-style:normal;font-size:.62em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .25em;line-height:1.25;font-size:.95em}
+.frac>span:first-child{border-bottom:1.2px solid currentColor;padding:0 .3em 1px}
+.frac>span:last-child{padding:1px .3em 0}
+.formula{background:var(--surface-2);border-radius:12px;padding:16px 18px 14px;margin:0 0 14px}
+.fx{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+.term{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
+.term .math{font-size:20px;line-height:1.3;white-space:nowrap}
+.term small{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line-strong);padding-top:4px;text-align:center;align-self:stretch}
+.fx .op{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:20px;line-height:1.3;color:var(--muted)}
+.fx-legend{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.fx-legend .math{font-size:14px;color:var(--ink-2)}
+.st-desc .math{font-size:14px;color:var(--ink-2)}
+.plain-list{margin:8px 0 10px;padding-left:18px}
+.plain-list li{margin:2px 0}
 
 /* step 1 */
 .s1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
@@ -167,9 +182,6 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;
 .gn-title{min-width:0}
 .gn-title strong{font-size:17px}
 .gn-range{flex:1;min-width:160px}
-.gn-links{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
-.gn-links a{flex:none;font-size:12px;text-decoration:none;color:var(--ink-2);padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
-.gn-links a:hover{border-color:var(--accent);color:var(--accent)}
 
 .note{border-radius:10px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .note.warn{background:var(--warn-soft);color:var(--warn)}
@@ -215,10 +227,12 @@ svg.chart{display:block;width:100%;height:auto;overflow:visible}
 @media (min-width:1100px){.split{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)} .split.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
 .panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);min-width:0}
 .panel h3:first-child{margin-top:0}
-.calc{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;font-size:13px;align-items:baseline}
+.calc{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 16px;font-size:13px;align-items:baseline}
 .calc .lbl{color:var(--muted)}
-.calc .f{font-family:var(--mono);font-size:12.3px;overflow-wrap:anywhere}
+.calc .f{font-family:"Cambria Math","STIX Two Math",Cambria,"Times New Roman",Georgia,serif;font-size:15.5px;line-height:1.75;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
 .calc .res{font-weight:700;color:var(--ink)}
+.calc .res.big{color:var(--accent);font-size:18px}
+.calc .aside{font-family:var(--sans);font-size:12px;color:var(--muted)}
 .calc .total{border-top:1px solid var(--line);padding-top:8px}
 @media (max-width:560px){.calc{grid-template-columns:minmax(0,1fr)} .calc .lbl{margin-top:6px}}
 .tour{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:13px}
@@ -255,9 +269,7 @@ dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
 
 <header class="top">
   <div style="min-width:0;flex:1">
-    <p class="eyebrow">Algoritma Genetika · 3D Container Loading Problem (voxel grid)</p>
     <h1>Visualisasi GA Pemuatan Kontainer 3D</h1>
-    <p class="lede">Port langsung dari <span class="mono">clp3d_ga.py</span>: kromosom = <b>order</b> (permutasi urutan muat) + <b>rot</b> (bit rotasi per barang), decoder Bottom-Left-Back, seleksi turnamen, Order Crossover (OX1) + uniform crossover, mutasi swap + bit-flip, dan elitisme. Semua perhitungan berjalan di browser.</p>
     <div class="flow" aria-label="Alur algoritma">
       <span><b>1</b> Generate barang</span><span><b>2</b> Kromosom (encode)</span><span><b>3</b> Fitness</span><span><b>4</b> Elitisme</span><span><b>5</b> Evolusi</span><span><b>6</b> Cek konvergensi ↺ 3</span>
     </div>
@@ -271,25 +283,37 @@ dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
     <span class="badge alt">⚙</span>
     <div class="grow">
       <h2>Parameter Fitness &amp; GA</h2>
-      <p>Ubah α, β, ε lalu klik <b>Jalankan GA</b>. Rumus fitness:</p>
     </div>
   </div>
-  <div class="formula">F = V − α·max(0, W − W<sub>maks</sub>) − β·(|dx| + |dy|) − ε·Σ max(0, ρ<sub>atas</sub> − ρ<sub>bawah</sub>)</div>
+  <div class="formula">
+    <div class="fx">
+      <span class="term"><span class="math"><var>F</var></span><small>fitness</small></span>
+      <span class="op">=</span>
+      <span class="term"><span class="math"><var>V</var></span><small>total nilai</small></span>
+      <span class="op">−</span>
+      <span class="term"><span class="math">α · max(0, <var>W</var> − <var>W</var><sub>maks</sub>)</span><small>penalti kelebihan berat</small></span>
+      <span class="op">−</span>
+      <span class="term"><span class="math">β · ( |<var>dx</var>| + |<var>dy</var>| )</span><small>penalti keseimbangan</small></span>
+      <span class="op">−</span>
+      <span class="term"><span class="math">ε · Σ max(0, <var>ρ</var><sub>atas</sub> − <var>ρ</var><sub>bawah</sub>)</span><small>penalti tumpukan</small></span>
+    </div>
+    <p class="fx-legend"><span class="math"><var>W</var></span> = total berat yang dimuat · <span class="math"><var>dx</var>, <var>dy</var></span> = pergeseran pusat massa dari tengah lantai · <span class="math"><var>ρ</var></span> = massa jenis (berat ÷ volume) barang di atas dan di bawahnya</p>
+  </div>
   <div class="steppers">
     <div class="stepper" data-k="alpha" data-step="1">
       <div class="st-top"><span class="sym">α</span><span class="nm">Alpha</span></div>
       <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi alpha">−</button><input type="number" id="in-alpha" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah alpha">+</button></div>
-      <p class="st-desc">Penalti kelebihan berat: α · max(0, W − W<sub>maks</sub>)</p>
+      <p class="st-desc">Penalti kelebihan berat: <span class="math">α · max(0, <var>W</var> − <var>W</var><sub>maks</sub>)</span></p>
     </div>
     <div class="stepper" data-k="beta" data-step="0.5">
       <div class="st-top"><span class="sym">β</span><span class="nm">Beta</span></div>
       <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi beta">−</button><input type="number" id="in-beta" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah beta">+</button></div>
-      <p class="st-desc">Penalti keseimbangan pusat massa: β · (|dx| + |dy|)</p>
+      <p class="st-desc">Penalti keseimbangan pusat massa: <span class="math">β · ( |<var>dx</var>| + |<var>dy</var>| )</span></p>
     </div>
     <div class="stepper" data-k="epsilon" data-step="0.5">
       <div class="st-top"><span class="sym">ε</span><span class="nm">Epsilon</span></div>
       <div class="st-row"><button class="btn" data-d="-1" aria-label="Kurangi epsilon">−</button><input type="number" id="in-epsilon" min="0" step="any" inputmode="decimal"><button class="btn" data-d="1" aria-label="Tambah epsilon">+</button></div>
-      <p class="st-desc">Penalti tumpukan vertikal: ε · Σ kelebihan massa jenis atas vs bawah</p>
+      <p class="st-desc">Penalti tumpukan vertikal: <span class="math">ε · Σ max(0, <var>ρ</var><sub>atas</sub> − <var>ρ</var><sub>bawah</sub>)</span></p>
     </div>
   </div>
   <details class="adv">
@@ -310,12 +334,11 @@ dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
     <span class="badge">1</span>
     <div class="grow">
       <h2>Generate Barang</h2>
-      <p>Data kargo dan kontainer. Default = dataset yang sama dengan <span class="mono">generate_dummy_dataset(22, seed=42)</span> di Python.</p>
     </div>
   </div>
   <div class="s1-grid">
     <fieldset class="box">
-      <legend>Kontainer (satuan grid)</legend>
+      <legend>Truk</legend>
       <div class="row">
         <label class="fld">P (panjang)<input type="number" id="in-P" min="1" max="60" step="1"></label>
         <label class="fld">L (lebar)<input type="number" id="in-L" min="1" max="60" step="1"></label>
@@ -327,17 +350,22 @@ dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
       </div>
     </fieldset>
     <fieldset class="box">
-      <legend>Bangkitkan barang acak</legend>
+      <legend>Generate barang random</legend>
       <div class="row">
         <label class="fld">Jumlah barang<input type="number" id="in-gn" min="2" max="80" step="1" value="22"></label>
         <label class="fld">Seed data<input type="number" id="in-gs" min="0" step="1" value="7"></label>
         <button class="btn" id="btnGen">Generate</button>
       </div>
-      <p class="small muted" style="margin:8px 0 0">p∈[4,14], l∈[4,13], t∈[4,17], w = clip(vol·U(0.02,0.09), 3, 60), v∈[5,60]. <button class="btn sm" id="btnResetItems" style="margin-top:6px">Reset ke dataset default</button></p>
+      <ul class="small muted plain-list">
+        <li>Ukuran tiap barang diacak: panjang 4–14, lebar 4–13, tinggi 4–17 kotak.</li>
+        <li>Berat kira-kira sebanding dengan ukurannya (makin besar makin berat), paling ringan 3 dan paling berat 60.</li>
+        <li>Nilai (harga/prioritas) diacak antara 5 dan 60, tidak bergantung pada ukuran.</li>
+        <li>Seed yang sama selalu menghasilkan barang yang sama.</li>
+      </ul>
+      <button class="btn sm" id="btnResetItems">Reset ke dataset default</button>
     </fieldset>
     <fieldset class="box">
       <legend>Tambah barang dari web</legend>
-      <p class="small muted">Anda akan ditanya dulu berapa banyak barang yang ingin ditambahkan, lalu mengisi ukuran, berat, dan nilainya.</p>
       <button class="btn primary" id="btnAdd">+ Tambah barang</button>
     </fieldset>
   </div>
@@ -358,9 +386,6 @@ dialog .tbl input{min-height:30px;padding:3px 6px;width:70px;text-align:right}
       </div>
       <div class="gn-title"><strong id="gLabel">Generasi 1</strong> <span id="gSub" class="muted small"></span></div>
       <input class="gn-range" type="range" id="gRange" min="1" max="1" value="1" aria-label="Pilih generasi">
-    </div>
-    <div class="gn-links">
-      <a href="#step1">1 · Barang</a><a href="#ov">Tata letak 3D</a><a href="#step2">2 · Kromosom</a><a href="#step3">3 · Fitness</a><a href="#step4">4 · Elitisme</a><a href="#step5">5 · Evolusi</a><a href="#step6">6 · Konvergensi</a><a href="#final">Hasil akhir</a>
     </div>
   </nav>
 
@@ -788,6 +813,8 @@ function geneGrid(head, rows) {
   }
   return h + '</div></div>';
 }
+const vr = s => `<var>${s}</var>`;
+const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 const gChip = (id, cls = '') => ({text: id, cls: 'chip ' + cls, style: `--c:${col(id)}`});
 const gBit = (b, cls = '') => ({text: b, cls: 'bit ' + (b ? 'b1 ' : '') + cls});
 function niceTicks(lo, hi, count) {
@@ -1328,15 +1355,16 @@ function renderStep3Detail() {
     <tfoot><tr><td colspan="5">Σ dimuat: ${e.nLoaded} barang</td><td class="num">${e.weight}</td><td class="num">${e.value}</td><td></td><td class="num">${fmt(e.mx, 1)}</td><td class="num">${fmt(e.my, 1)}</td><td class="num">${fmt(e.sumV, 4)}</td></tr></tfoot></table></div>`;
   const vs = e.placed.map(b => items[b.id].v), ws = e.placed.map(b => items[b.id].w);
   const left = steps.filter(s => !s.b);
+  const Pb = `${vr('P')}<sub>berat</sub>`, Ps = `${vr('P')}<sub>seimbang</sub>`, Pv = `${vr('P')}<sub>vertikal</sub>`;
   const calc = `<div class="calc">
-    <div class="lbl">Nilai total</div><div class="f">V = Σv = ${vs.join(' + ') || '0'} = <span class="res">${e.value}</span></div>
-    <div class="lbl">Berat total</div><div class="f">W = Σw = ${ws.join(' + ') || '0'} = <span class="res">${e.weight}</span></div>
-    <div class="lbl">Penalti berat</div><div class="f">P<sub>berat</sub> = α·max(0, W − W<sub>maks</sub>) = ${prm.alpha} × max(0, ${e.weight} − ${R.wmax}) = ${prm.alpha} × ${e.over} = <span class="res">${fmt(e.pW)}</span></div>
-    <div class="lbl">Pusat massa x</div><div class="f">dx = Mx / W = ${fmt(e.mx, 2)} / ${e.weight} = <span class="res">${fmt(e.dx, 4)}</span> <span class="muted">(P/2 = ${P / 2})</span></div>
-    <div class="lbl">Pusat massa y</div><div class="f">dy = My / W = ${fmt(e.my, 2)} / ${e.weight} = <span class="res">${fmt(e.dy, 4)}</span> <span class="muted">(L/2 = ${L / 2})</span></div>
-    <div class="lbl">Penalti seimbang</div><div class="f">P<sub>seimbang</sub> = β·(|dx| + |dy|) = ${prm.beta} × (${fmt(Math.abs(e.dx), 4)} + ${fmt(Math.abs(e.dy), 4)}) = <span class="res">${fmt(e.pB, 4)}</span></div>
-    <div class="lbl">Penalti vertikal</div><div class="f">P<sub>vertikal</sub> = ε·Σ max(0, ρ<sub>atas</sub> − ρ<sub>bawah</sub>) = ${prm.epsilon} × ${fmt(e.sumV, 4)} = <span class="res">${fmt(e.pV, 4)}</span></div>
-    <div class="lbl total">Fitness</div><div class="f total">F = V − P<sub>berat</sub> − P<sub>seimbang</sub> − P<sub>vertikal</sub> = ${e.value} − ${fmt(e.pW)} − ${fmt(e.pB, 4)} − ${fmt(e.pV, 4)} = <span class="res" style="color:var(--accent);font-size:14px">${fmt(e.fitness, 4)}</span></div>
+    <div class="lbl">Nilai total</div><div class="f">${vr('V')} = Σ ${vr('v')}<sub>i</sub> = ${vs.join(' + ') || '0'} = <span class="res">${e.value}</span></div>
+    <div class="lbl">Berat total</div><div class="f">${vr('W')} = Σ ${vr('w')}<sub>i</sub> = ${ws.join(' + ') || '0'} = <span class="res">${e.weight}</span></div>
+    <div class="lbl">Penalti berat</div><div class="f">${Pb} = α · max(0, ${vr('W')} − ${vr('W')}<sub>maks</sub>)<br>= ${prm.alpha} × max(0, ${e.weight} − ${R.wmax}) = ${prm.alpha} × ${e.over} = <span class="res">${fmt(e.pW)}</span></div>
+    <div class="lbl">Pusat massa x</div><div class="f">${vr('dx')} = ${frac(`${vr('M')}<sub>x</sub>`, vr('W'))} = ${frac(fmt(e.mx, 2), e.weight)} = <span class="res">${fmt(e.dx, 4)}</span> <span class="aside">(tengah lantai = ${P / 2})</span></div>
+    <div class="lbl">Pusat massa y</div><div class="f">${vr('dy')} = ${frac(`${vr('M')}<sub>y</sub>`, vr('W'))} = ${frac(fmt(e.my, 2), e.weight)} = <span class="res">${fmt(e.dy, 4)}</span> <span class="aside">(tengah lantai = ${L / 2})</span></div>
+    <div class="lbl">Penalti seimbang</div><div class="f">${Ps} = β · ( |${vr('dx')}| + |${vr('dy')}| )<br>= ${prm.beta} × (${fmt(Math.abs(e.dx), 4)} + ${fmt(Math.abs(e.dy), 4)}) = <span class="res">${fmt(e.pB, 4)}</span></div>
+    <div class="lbl">Penalti vertikal</div><div class="f">${Pv} = ε · Σ max(0, ${vr('ρ')}<sub>atas</sub> − ${vr('ρ')}<sub>bawah</sub>)<br>= ${prm.epsilon} × ${fmt(e.sumV, 4)} = <span class="res">${fmt(e.pV, 4)}</span></div>
+    <div class="lbl total">Fitness</div><div class="f total">${vr('F')} = ${vr('V')} − ${Pb} − ${Ps} − ${Pv}<br>= ${e.value} − ${fmt(e.pW)} − ${fmt(e.pB, 4)} − ${fmt(e.pV, 4)} = <span class="res big">${fmt(e.fitness, 4)}</span></div>
   </div>`;
   $('#s3detail').innerHTML = `<div class="split">
     <div class="panel"><h3>Proses decode individu #${i + 1} (Generasi ${G.g})</h3>
